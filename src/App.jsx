@@ -7,6 +7,8 @@ import TestBuilderPage from './pages/TestBuilderPage'
 import TakeTestPage from './pages/TakeTestPage'
 import ResultsPage from './pages/ResultsPage'
 import ResultDetailPage from './pages/ResultDetailPage'
+import AnamnesisPage from './pages/AnamnesisPage'
+import AnamnesisDetailPage from './pages/AnamnesisDetailPage'
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
           <Route path="/take-test" element={<TakeTestPage />} />
           <Route path="/results" element={<ResultsPage />} />
           <Route path="/results/:id" element={<ResultDetailPage />} />
+          <Route path="/anamnesis" element={<AnamnesisPage />} />
+          <Route path="/anamnesis/:patientId" element={<AnamnesisDetailPage />} />
         </Routes>
       </Layout>
     </BrowserRouter>

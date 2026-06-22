@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Search, Plus, Pencil, Trash2, Users } from 'lucide-react'
+import { Search, Plus, Pencil, Trash2, Users, FileText, ClipboardPenLine } from 'lucide-react'
 import { formatDate } from '../../utils/helpers'
 
-export default function PatientList({ patients, onEdit, onDelete, onNew }) {
+export default function PatientList({ patients, resultsByPatient, onEdit, onDelete, onNew, onViewResults, onViewAnamnesis }) {
   const [search, setSearch] = useState('')
 
   const filtered = patients.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.email.toLowerCase().includes(search.toLowerCase())
+    p.email.toLowerCase().includes(search.toLowerCase()) ||
+    (p.rut && p.rut.includes(search))
   )
 
   return (
@@ -39,29 +40,74 @@ export default function PatientList({ patients, onEdit, onDelete, onNew }) {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map(patient => (
-            <div key={patient.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h3 className="font-semibold text-gray-900">{patient.name}</h3>
-                  <p className="text-sm text-gray-500">{patient.email}</p>
+          {filtered.map(patient => {
+            const pResults = resultsByPatient[patient.id]
+            const completedCount = pResults?.completed || 0
+            const pendingCount = pResults?.total ? pResults.total - pResults.completed : 0
+
+            return (
+              <div key={patient.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow flex flex-col">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-gray-900 truncate">{patient.name}</h3>
+                    {patient.rut && (
+                      <p className="text-sm font-mono text-gray-500">{patient.rut}</p>
+                    )}
+                    <p className="text-sm text-gray-500 truncate">{patient.email}</p>
+                  </div>
+                  <div className="flex gap-1 shrink-0 ml-2">
+                    <button onClick={() => onEdit(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50">
+                      <Pencil size={16} />
+                    </button>
+                    <button onClick={() => onDelete(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-1">
-                  <button onClick={() => onEdit(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50">
-                    <Pencil size={16} />
-                  </button>
-                  <button onClick={() => onDelete(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50">
-                    <Trash2 size={16} />
-                  </button>
+                <div className="text-sm text-gray-600 space-y-1 mb-3">
+                  <p><span className="text-gray-400">Tel:</span> {patient.phone}</p>
+                  <p><span className="text-gray-400">Nacimiento:</span> {patient.birthDate}</p>
+                  <p><span className="text-gray-400">Creado:</span> {formatDate(patient.createdAt)}</p>
+                </div>
+
+                <div className="mt-auto border-t border-gray-100 pt-3 space-y-2">
+                  {completedCount > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                      {completedCount} prueba(s) realizada(s)
+                    </span>
+                  ) : pendingCount > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-yellow-50 text-yellow-700 border border-yellow-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
+                      {pendingCount} pendiente(s)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-500 border border-gray-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                      Sin evaluaciones
+                    </span>
+                  )}
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => onViewResults(patient)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors"
+                    >
+                      <FileText size={14} />
+                      Resultados
+                    </button>
+                    <button
+                      onClick={() => onViewAnamnesis(patient)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors"
+                    >
+                      <ClipboardPenLine size={14} />
+                      Anamnesis
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p><span className="text-gray-400">Tel:</span> {patient.phone}</p>
-                <p><span className="text-gray-400">Nacimiento:</span> {patient.birthDate}</p>
-                <p><span className="text-gray-400">Creado:</span> {formatDate(patient.createdAt)}</p>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FileText, Search, Eye, Trash2 } from 'lucide-react'
 import resultService from '../services/resultService'
 import patientService from '../services/patientService'
@@ -8,20 +8,36 @@ import { formatDate } from '../utils/helpers'
 
 export default function ResultsPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [results, setResults] = useState(resultService.getAll())
   const [search, setSearch] = useState('')
   const patients = patientService.getAll()
   const tests = testService.getAllTests()
 
+  const patientIdFilter = searchParams.get('patientId')
+
+  useEffect(() => {
+    if (patientIdFilter) {
+      const patient = patients.find(p => p.id === patientIdFilter)
+      if (patient) {
+        setSearch(patient.name)
+      }
+    }
+  }, [patientIdFilter])
+
   const getPatientName = (id) => patients.find(p => p.id === id)?.name || '—'
   const getTestName = (id) => tests.find(t => t.id === id)?.name || '—'
 
-  const filtered = results.filter(r => {
+  let filtered = results.filter(r => {
     const pName = getPatientName(r.patientId).toLowerCase()
     const tName = getTestName(r.testId).toLowerCase()
     const q = search.toLowerCase()
     return pName.includes(q) || tName.includes(q)
   })
+
+  if (patientIdFilter) {
+    filtered = filtered.filter(r => r.patientId === patientIdFilter)
+  }
 
   const handleDelete = (result) => {
     if (window.confirm('¿Eliminar este resultado?')) {
