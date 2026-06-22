@@ -1,0 +1,27 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Layout from './components/layout/Layout'
+import Dashboard from './pages/Dashboard'
+import PatientsPage from './pages/PatientsPage'
+import TestsPage from './pages/TestsPage'
+import TestBuilderPage from './pages/TestBuilderPage'
+import TakeTestPage from './pages/TakeTestPage'
+import ResultsPage from './pages/ResultsPage'
+import ResultDetailPage from './pages/ResultDetailPage'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/patients" element={<PatientsPage />} />
+          <Route path="/tests" element={<TestsPage />} />
+          <Route path="/tests/:id" element={<TestBuilderPage />} />
+          <Route path="/take-test" element={<TakeTestPage />} />
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results/:id" element={<ResultDetailPage />} />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
+  )
+}
