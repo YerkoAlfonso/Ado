@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, ClipboardList, ClipboardPlus, FileText, ClipboardPenLine } from 'lucide-react'
+import { LayoutDashboard, Users, ClipboardList, ClipboardPlus, FileText, ClipboardPenLine, UserCog } from 'lucide-react'
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -8,6 +8,7 @@ const links = [
   { to: '/take-test', label: 'Tomar Prueba', icon: ClipboardPlus },
   { to: '/results', label: 'Resultados', icon: FileText },
   { to: '/anamnesis', label: 'Anamnesis', icon: ClipboardPenLine },
+  { to: '/users', label: 'Usuarios', icon: UserCog },
 ]
 
 export default function Sidebar({ open, onClose }) {

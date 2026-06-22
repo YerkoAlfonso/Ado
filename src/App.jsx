@@ -9,6 +9,7 @@ import ResultsPage from './pages/ResultsPage'
 import ResultDetailPage from './pages/ResultDetailPage'
 import AnamnesisPage from './pages/AnamnesisPage'
 import AnamnesisDetailPage from './pages/AnamnesisDetailPage'
+import UsersPage from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/results/:id" element={<ResultDetailPage />} />
           <Route path="/anamnesis" element={<AnamnesisPage />} />
           <Route path="/anamnesis/:patientId" element={<AnamnesisDetailPage />} />
+          <Route path="/users" element={<UsersPage />} />
         </Routes>
       </Layout>
     </BrowserRouter>
