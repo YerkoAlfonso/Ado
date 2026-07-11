@@ -1,15 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import UserList from '../components/users/UserList'
 import UserForm from '../components/users/UserForm'
 import Modal from '../components/layout/Modal'
 import userService from '../services/userService'
 
 export default function UsersPage() {
-  const [users, setUsers] = useState(userService.getAll())
+  const [users, setUsers] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
 
-  const refresh = () => setUsers(userService.getAll())
+  const load = async () => setUsers(await userService.getAll())
+  useEffect(() => { load() }, [])
 
   const handleNew = () => {
     setEditingUser(null)
@@ -21,21 +22,21 @@ export default function UsersPage() {
     setModalOpen(true)
   }
 
-  const handleSubmit = (data) => {
+  const handleSubmit = async (data) => {
     if (editingUser) {
-      userService.update(editingUser.id, data)
+      await userService.update(editingUser.id, data)
     } else {
-      userService.create(data)
+      await userService.create(data)
     }
     setModalOpen(false)
     setEditingUser(null)
-    refresh()
+    load()
   }
 
-  const handleDelete = (user) => {
+  const handleDelete = async (user) => {
     if (window.confirm(`¿Eliminar a ${user.nombre} ${user.apellidoPaterno}?`)) {
-      userService.delete(user.id)
-      refresh()
+      await userService.delete(user.id)
+      load()
     }
   }
 

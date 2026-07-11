@@ -7,7 +7,8 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
 
   const filtered = patients.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.email.toLowerCase().includes(search.toLowerCase()) ||
+    (p.email1 && p.email1.toLowerCase().includes(search.toLowerCase())) ||
+    (p.email2 && p.email2.toLowerCase().includes(search.toLowerCase())) ||
     (p.rut && p.rut.includes(search))
   )
 
@@ -53,7 +54,7 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
                     {patient.rut && (
                       <p className="text-sm font-mono text-gray-500">{patient.rut}</p>
                     )}
-                    <p className="text-sm text-gray-500 truncate">{patient.email}</p>
+                    <p className="text-sm text-gray-500 truncate">{patient.email1 || 'Sin email'}</p>
                   </div>
                   <div className="flex gap-1 shrink-0 ml-2">
                     <button onClick={() => onEdit(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50">
@@ -65,8 +66,10 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
                   </div>
                 </div>
                 <div className="text-sm text-gray-600 space-y-1 mb-3">
+                  {patient.sexo && <p><span className="text-gray-400">Sexo:</span> {patient.sexo}</p>}
                   <p><span className="text-gray-400">Tel:</span> {patient.phone}</p>
                   <p><span className="text-gray-400">Nacimiento:</span> {patient.birthDate}</p>
+                  {patient.comunaName && <p><span className="text-gray-400">Comuna:</span> {patient.comunaName}</p>}
                   <p><span className="text-gray-400">Creado:</span> {formatDate(patient.createdAt)}</p>
                 </div>
 

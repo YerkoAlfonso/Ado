@@ -11,7 +11,7 @@ const cargos = [
   'Otro'
 ]
 
-const emptyForm = { rut: '', nombre: '', apellidoPaterno: '', apellidoMaterno: '', cargo: '', email: '' }
+const emptyForm = { rut: '', nombre: '', apellidoPaterno: '', apellidoMaterno: '', cargo: '', email: '', password: '' }
 
 export default function UserForm({ user, onSubmit, onCancel }) {
   const [form, setForm] = useState(emptyForm)
@@ -26,7 +26,8 @@ export default function UserForm({ user, onSubmit, onCancel }) {
         apellidoPaterno: user.apellidoPaterno || '',
         apellidoMaterno: user.apellidoMaterno || '',
         cargo: user.cargo || '',
-        email: user.email || ''
+        email: user.email || '',
+        password: ''
       })
     } else {
       setForm(emptyForm)
@@ -120,6 +121,17 @@ export default function UserForm({ user, onSubmit, onCancel }) {
         <label className="block text-sm font-medium text-gray-700 mb-1">Correo electrónico *</label>
         <input
           type="email" value={form.email} onChange={set('email')} required
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Contraseña {user ? '(dejar vacío para mantener)' : '*'}
+        </label>
+        <input
+          type="password" value={form.password} onChange={set('password')}
+          required={!user} minLength={6}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
         />
       </div>

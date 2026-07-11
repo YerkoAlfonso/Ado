@@ -1,0 +1,6 @@
+@Ado.Api_HostAddress = http://localhost:5045
+
+GET {{Ado.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

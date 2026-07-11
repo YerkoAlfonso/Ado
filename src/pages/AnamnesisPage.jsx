@@ -1,16 +1,24 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, ClipboardPenLine, Users } from 'lucide-react'
+import { Search, ClipboardPenLine, Users, FileText } from 'lucide-react'
 import patientService from '../services/patientService'
 import anamnesisService from '../services/anamnesisService'
 
 export default function AnamnesisPage() {
   const navigate = useNavigate()
-  const [patients] = useState(patientService.getAll())
+  const [patients, setPatients] = useState([])
+  const [recordsByPatient, setRecordsByPatient] = useState({})
   const [search, setSearch] = useState('')
-  const anamnesisRecords = anamnesisService.getAll()
 
-  const hasAnamnesis = (patientId) => anamnesisRecords.some(r => r.patientId === patientId)
+  useEffect(() => {
+    Promise.all([patientService.getAll(), anamnesisService.getAllRecords()])
+      .then(([p, records]) => {
+        setPatients(p)
+        const map = {}
+        records.forEach(r => { map[r.patientId] = r })
+        setRecordsByPatient(map)
+      })
+  }, [])
 
   const filtered = patients.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -19,7 +27,16 @@ export default function AnamnesisPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">Anamnesis</h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-gray-900">Anamnesis</h2>
+        <button
+          onClick={() => navigate('/anamnesis/templates')}
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100"
+        >
+          <FileText size={16} />
+          Plantillas
+        </button>
+      </div>
 
       <div className="relative w-full sm:w-72 mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -38,17 +55,15 @@ export default function AnamnesisPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map(patient => {
-            const tiene = hasAnamnesis(patient.id)
+            const record = recordsByPatient[patient.id]
             return (
               <div key={patient.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
                 <div className="mb-3">
                   <h3 className="font-semibold text-gray-900">{patient.name}</h3>
-                  {patient.rut && (
-                    <p className="text-sm font-mono text-gray-500">{patient.rut}</p>
-                  )}
+                  {patient.rut && <p className="text-sm font-mono text-gray-500">{patient.rut}</p>}
                 </div>
                 <div className="mb-3">
-                  {tiene ? (
+                  {record ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       Anamnesis registrada
@@ -65,7 +80,7 @@ export default function AnamnesisPage() {
                   className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors"
                 >
                   <ClipboardPenLine size={16} />
-                  {tiene ? 'Ver anamnesis' : 'Crear anamnesis'}
+                  {record ? 'Ver anamnesis' : 'Crear anamnesis'}
                 </button>
               </div>
             )

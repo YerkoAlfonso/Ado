@@ -1,19 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
 import QuestionCard from './QuestionCard'
 
-export default function TestRunner({ test, modules, questionsByModule, resultId, onSaveAnswer, onComplete, onBack }) {
+export default function TestRunner({ test, modules, resultId, onSaveAnswer, onComplete, onBack }) {
   const [currentModuleIdx, setCurrentModuleIdx] = useState(0)
   const [answers, setAnswers] = useState({})
   const [saving, setSaving] = useState(false)
 
   const currentModule = modules[currentModuleIdx]
-  const currentQuestions = questionsByModule[currentModule?.id] || []
+  const currentQuestions = currentModule?.questions || []
   const totalModules = modules.length
   const isLast = currentModuleIdx === totalModules - 1
 
   const answered = Object.keys(answers).length
-  const total = modules.reduce((sum, m) => sum + (questionsByModule[m.id]?.length || 0), 0)
+  const total = modules.reduce((sum, m) => sum + (m.questions?.length || 0), 0)
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
 
   const handleSelect = (questionId, value) => {
@@ -35,9 +35,7 @@ export default function TestRunner({ test, modules, questionsByModule, resultId,
 
   const handleFinish = () => {
     setSaving(true)
-    setTimeout(() => {
-      onComplete()
-    }, 300)
+    setTimeout(() => onComplete(), 300)
   }
 
   const moduleProgress = currentQuestions.filter(q => answers[q.id] !== undefined).length
@@ -63,7 +61,7 @@ export default function TestRunner({ test, modules, questionsByModule, resultId,
 
       <div className="flex flex-wrap gap-2 mb-6">
         {modules.map((m, idx) => {
-          const qs = questionsByModule[m.id] || []
+          const qs = m.questions || []
           const answeredCount = qs.filter(q => answers[q.id] !== undefined).length
           const isActive = idx === currentModuleIdx
           const isComplete = qs.length > 0 && answeredCount === qs.length

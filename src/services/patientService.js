@@ -1,43 +1,24 @@
-import storage from './storage'
-import { generateId } from '../utils/helpers'
-
-const KEY = 'patients'
+import { api } from './api'
 
 const patientService = {
   getAll() {
-    return storage.get(KEY) || []
+    return api.get('/patients')
   },
 
   getById(id) {
-    const patients = this.getAll()
-    return patients.find(p => p.id === id) || null
+    return api.get(`/patients/${id}`)
   },
 
   create(data) {
-    const patients = this.getAll()
-    const patient = {
-      ...data,
-      id: generateId(),
-      createdAt: new Date().toISOString().split('T')[0]
-    }
-    patients.push(patient)
-    storage.set(KEY, patients)
-    return patient
+    return api.post('/patients', data)
   },
 
   update(id, data) {
-    const patients = this.getAll()
-    const index = patients.findIndex(p => p.id === id)
-    if (index === -1) return null
-    patients[index] = { ...patients[index], ...data }
-    storage.set(KEY, patients)
-    return patients[index]
+    return api.put(`/patients/${id}`, data)
   },
 
   delete(id) {
-    const patients = this.getAll()
-    const filtered = patients.filter(p => p.id !== id)
-    storage.set(KEY, filtered)
+    return api.delete(`/patients/${id}`)
   }
 }
 

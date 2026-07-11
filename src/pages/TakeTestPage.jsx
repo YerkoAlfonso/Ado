@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ClipboardPlus } from 'lucide-react'
 import TestRunner from '../components/results/TestRunner'
@@ -8,38 +8,44 @@ import resultService from '../services/resultService'
 
 export default function TakeTestPage() {
   const navigate = useNavigate()
-  const [patients] = useState(patientService.getAll())
-  const [tests] = useState(testService.getAllTests())
+  const [patients, setPatients] = useState([])
+  const [tests, setTests] = useState([])
   const [selectedPatient, setSelectedPatient] = useState('')
   const [selectedTest, setSelectedTest] = useState('')
   const [resultId, setResultId] = useState(null)
   const [started, setStarted] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [testData, setTestData] = useState(null)
 
-  const test = tests.find(t => t.id === selectedTest)
-  const modules = test ? testService.getModulesByTest(test.id) : []
-  const questionsByModule = {}
-  modules.forEach(m => {
-    questionsByModule[m.id] = testService.getQuestionsByModule(m.id)
-  })
+  useEffect(() => {
+    Promise.all([
+      patientService.getAll(),
+      testService.getAllTests()
+    ]).then(([p, t]) => {
+      setPatients(p)
+      setTests(t)
+    })
+  }, [])
 
-  const handleStart = () => {
+  const handleStart = async () => {
     if (!selectedPatient || !selectedTest) return
-    const result = resultService.create({
+    const result = await resultService.create({
       patientId: selectedPatient,
       testId: selectedTest
     })
+    const test = await testService.getTestById(selectedTest)
+    setTestData(test)
     setResultId(result.id)
     setStarted(true)
   }
 
-  const handleSaveAnswer = (data) => {
-    resultService.saveAnswer(data)
+  const handleSaveAnswer = async (data) => {
+    await resultService.saveAnswer(data)
   }
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (resultId) {
-      resultService.complete(resultId)
+      await resultService.complete(resultId)
       setCompleted(true)
     }
   }
@@ -48,6 +54,7 @@ export default function TakeTestPage() {
     setStarted(false)
     setCompleted(false)
     setResultId(null)
+    setTestData(null)
   }
 
   if (completed) {
@@ -76,12 +83,11 @@ export default function TakeTestPage() {
     )
   }
 
-  if (started && test && resultId) {
+  if (started && testData && resultId) {
     return (
       <TestRunner
-        test={test}
-        modules={modules}
-        questionsByModule={questionsByModule}
+        test={testData}
+        modules={testData.modules || []}
         resultId={resultId}
         onSaveAnswer={handleSaveAnswer}
         onComplete={handleComplete}
@@ -126,11 +132,7 @@ export default function TakeTestPage() {
         {selectedTest && selectedPatient && (
           <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
             <p><span className="font-medium">Paciente:</span> {patients.find(p => p.id === selectedPatient)?.name}</p>
-            <p><span className="font-medium">Prueba:</span> {test?.name}</p>
-            <p><span className="font-medium">Módulos:</span> {modules.length}</p>
-            <p><span className="font-medium">Preguntas totales:</span> {
-              modules.reduce((sum, m) => sum + (questionsByModule[m.id]?.length || 0), 0)
-            }</p>
+            <p><span className="font-medium">Prueba:</span> {tests.find(t => t.id === selectedTest)?.name}</p>
           </div>
         )}
 

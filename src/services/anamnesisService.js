@@ -1,66 +1,77 @@
-import storage from './storage'
-import { generateId } from '../utils/helpers'
-
-const KEY = 'anamnesis'
-
-const emptyAnamnesis = {
-  motivoConsulta: '',
-  enfermedadActual: '',
-  antecedentesPrenatales: '',
-  antecedentesPerinatales: '',
-  antecedentesPostnatales: '',
-  desarrolloPsicomotor: '',
-  desarrolloLenguaje: '',
-  antecedentesMedicos: '',
-  antecedentesFamiliares: '',
-  antecedentesEducacionales: '',
-  dinamicaFamiliar: '',
-  observaciones: ''
-}
+import { api } from './api'
 
 const anamnesisService = {
-  getAll() {
-    return storage.get(KEY) || []
+  // Templates
+  getAllTemplates() {
+    return api.get('/anamnesis/templates')
+  },
+
+  getTemplateById(id) {
+    return api.get(`/anamnesis/templates/${id}`)
+  },
+
+  createTemplate(data) {
+    return api.post('/anamnesis/templates', data)
+  },
+
+  updateTemplate(id, data) {
+    return api.put(`/anamnesis/templates/${id}`, data)
+  },
+
+  deleteTemplate(id) {
+    return api.delete(`/anamnesis/templates/${id}`)
+  },
+
+  // Question bank
+  getAllQuestions() {
+    return api.get('/anamnesis/questions/bank')
+  },
+
+  getQuestionById(id) {
+    return api.get(`/anamnesis/questions/bank/${id}`)
+  },
+
+  createQuestion(data) {
+    return api.post('/anamnesis/questions/bank', data)
+  },
+
+  updateQuestion(id, data) {
+    return api.put(`/anamnesis/questions/bank/${id}`, data)
+  },
+
+  deleteQuestion(id) {
+    return api.delete(`/anamnesis/questions/bank/${id}`)
+  },
+
+  // Assign questions to template
+  assignQuestionsToTemplate(templateId, data) {
+    return api.post(`/anamnesis/templates/${templateId}/assign-questions`, data)
+  },
+
+  removeQuestionFromTemplate(templateId, questionId) {
+    return api.delete(`/anamnesis/templates/${templateId}/questions/${questionId}`)
+  },
+
+  // Records
+  getAllRecords() {
+    return api.get('/anamnesis/all-records')
   },
 
   getByPatient(patientId) {
-    const records = this.getAll()
-    return records.find(r => r.patientId === patientId) || null
+    return api.get(`/anamnesis/by-patient/${patientId}`)
   },
 
-  create(patientId, data) {
-    const records = this.getAll()
-    const record = {
-      ...emptyAnamnesis,
-      patientId,
-      ...data,
-      id: generateId(),
-      createdAt: new Date().toISOString().split('T')[0],
-      updatedAt: new Date().toISOString().split('T')[0]
-    }
-    records.push(record)
-    storage.set(KEY, records)
-    return record
+  saveRecord(data) {
+    return api.post('/anamnesis/records', data)
   },
 
-  update(id, data) {
-    const records = this.getAll()
-    const index = records.findIndex(r => r.id === id)
-    if (index === -1) return null
-    records[index] = {
-      ...records[index],
-      ...data,
-      updatedAt: new Date().toISOString().split('T')[0]
-    }
-    storage.set(KEY, records)
-    return records[index]
+  updateRecordAnswers(id, data) {
+    return api.put(`/anamnesis/records/${id}/answers`, data)
   },
 
-  delete(id) {
-    const records = this.getAll()
-    storage.set(KEY, records.filter(r => r.id !== id))
+  deleteRecord(id) {
+    return api.delete(`/anamnesis/records/${id}`)
   }
 }
 
-export { emptyAnamnesis }
 export default anamnesisService

@@ -2,47 +2,37 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FileText, Search, Eye, Trash2 } from 'lucide-react'
 import resultService from '../services/resultService'
-import patientService from '../services/patientService'
-import testService from '../services/testService'
 import { formatDate } from '../utils/helpers'
 
 export default function ResultsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [results, setResults] = useState(resultService.getAll())
+  const [results, setResults] = useState([])
   const [search, setSearch] = useState('')
-  const patients = patientService.getAll()
-  const tests = testService.getAllTests()
+
+  const load = async () => setResults(await resultService.getAll())
+  useEffect(() => { load() }, [])
 
   const patientIdFilter = searchParams.get('patientId')
 
-  useEffect(() => {
-    if (patientIdFilter) {
-      const patient = patients.find(p => p.id === patientIdFilter)
-      if (patient) {
-        setSearch(patient.name)
-      }
-    }
-  }, [patientIdFilter])
-
-  const getPatientName = (id) => patients.find(p => p.id === id)?.name || '—'
-  const getTestName = (id) => tests.find(t => t.id === id)?.name || '—'
-
-  let filtered = results.filter(r => {
-    const pName = getPatientName(r.patientId).toLowerCase()
-    const tName = getTestName(r.testId).toLowerCase()
+  const filtered = results.filter(r => {
     const q = search.toLowerCase()
-    return pName.includes(q) || tName.includes(q)
+    const matchesSearch = r.patientName.toLowerCase().includes(q) || r.testName.toLowerCase().includes(q)
+    const matchesFilter = patientIdFilter ? r.patientId === patientIdFilter : true
+    return matchesSearch && matchesFilter
   })
 
-  if (patientIdFilter) {
-    filtered = filtered.filter(r => r.patientId === patientIdFilter)
-  }
+  useEffect(() => {
+    if (patientIdFilter && results.length > 0) {
+      const patient = results.find(r => r.patientId === patientIdFilter)
+      if (patient) setSearch(patient.patientName)
+    }
+  }, [patientIdFilter, results])
 
-  const handleDelete = (result) => {
+  const handleDelete = async (result) => {
     if (window.confirm('¿Eliminar este resultado?')) {
-      resultService.delete(result.id)
-      setResults(resultService.getAll())
+      await resultService.delete(result.id)
+      load()
     }
   }
 
@@ -78,10 +68,10 @@ export default function ResultsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {filtered.sort((a, b) => b.date.localeCompare(a.date)).map(r => (
+                {filtered.sort((a, b) => new Date(b.date) - new Date(a.date)).map(r => (
                   <tr key={r.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-3 font-medium text-gray-900">{getPatientName(r.patientId)}</td>
-                    <td className="px-6 py-3 text-gray-600">{getTestName(r.testId)}</td>
+                    <td className="px-6 py-3 font-medium text-gray-900">{r.patientName}</td>
+                    <td className="px-6 py-3 text-gray-600">{r.testName}</td>
                     <td className="px-6 py-3 text-gray-600">{formatDate(r.date)}</td>
                     <td className="px-6 py-3">
                       {r.status === 'complete' ? (

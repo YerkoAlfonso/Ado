@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PatientList from '../components/patients/PatientList'
 import PatientForm from '../components/patients/PatientForm'
@@ -8,21 +8,27 @@ import resultService from '../services/resultService'
 
 export default function PatientsPage() {
   const navigate = useNavigate()
-  const [patients, setPatients] = useState(patientService.getAll())
+  const [patients, setPatients] = useState([])
+  const [resultsByPatient, setResultsByPatient] = useState({})
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPatient, setEditingPatient] = useState(null)
 
-  const results = resultService.getAll()
-  const resultsByPatient = {}
-  results.forEach(r => {
-    if (!resultsByPatient[r.patientId]) {
-      resultsByPatient[r.patientId] = { total: 0, completed: 0 }
-    }
-    resultsByPatient[r.patientId].total++
-    if (r.status === 'complete') resultsByPatient[r.patientId].completed++
-  })
+  const load = async () => {
+    const [p, r] = await Promise.all([
+      patientService.getAll(),
+      resultService.getAll()
+    ])
+    setPatients(p)
+    const map = {}
+    r.forEach(ri => {
+      if (!map[ri.patientId]) map[ri.patientId] = { total: 0, completed: 0 }
+      map[ri.patientId].total++
+      if (ri.status === 'complete') map[ri.patientId].completed++
+    })
+    setResultsByPatient(map)
+  }
 
-  const refresh = () => setPatients(patientService.getAll())
+  useEffect(() => { load() }, [])
 
   const handleNew = () => {
     setEditingPatient(null)
@@ -34,21 +40,21 @@ export default function PatientsPage() {
     setModalOpen(true)
   }
 
-  const handleSubmit = (data) => {
+  const handleSubmit = async (data) => {
     if (editingPatient) {
-      patientService.update(editingPatient.id, data)
+      await patientService.update(editingPatient.id, data)
     } else {
-      patientService.create(data)
+      await patientService.create(data)
     }
     setModalOpen(false)
     setEditingPatient(null)
-    refresh()
+    load()
   }
 
-  const handleDelete = (patient) => {
+  const handleDelete = async (patient) => {
     if (window.confirm(`¿Eliminar a ${patient.name}?`)) {
-      patientService.delete(patient.id)
-      refresh()
+      await patientService.delete(patient.id)
+      load()
     }
   }
 
