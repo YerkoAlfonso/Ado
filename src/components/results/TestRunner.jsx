@@ -38,7 +38,7 @@ export default function TestRunner({ test, modules, resultId, onSaveAnswer, onCo
     setTimeout(() => onComplete(), 300)
   }
 
-  const moduleProgress = currentQuestions.filter(q => answers[q.id] !== undefined).length
+  const moduleProgress = currentQuestions.filter(q => answers[q.questionId] !== undefined).length
   const moduleAnswered = currentQuestions.length > 0
     ? moduleProgress === currentQuestions.length
     : false
@@ -62,7 +62,7 @@ export default function TestRunner({ test, modules, resultId, onSaveAnswer, onCo
       <div className="flex flex-wrap gap-2 mb-6">
         {modules.map((m, idx) => {
           const qs = m.questions || []
-          const answeredCount = qs.filter(q => answers[q.id] !== undefined).length
+          const answeredCount = qs.filter(q => answers[q.questionId] !== undefined).length
           const isActive = idx === currentModuleIdx
           const isComplete = qs.length > 0 && answeredCount === qs.length
           return (
@@ -101,7 +101,7 @@ export default function TestRunner({ test, modules, resultId, onSaveAnswer, onCo
           <QuestionCard
             key={q.id}
             question={q}
-            selectedValue={answers[q.id]}
+            selectedValue={answers[q.questionId]}
             onSelect={handleSelect}
           />
         ))}

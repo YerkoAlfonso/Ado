@@ -37,7 +37,7 @@ export default function QuestionCard({ question, selectedValue, onSelect }) {
           return (
             <button
               key={option.value}
-              onClick={() => onSelect(question.id, option.value)}
+              onClick={() => onSelect(question.questionId, option.value)}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm border transition-all ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50 text-indigo-900 font-medium'
