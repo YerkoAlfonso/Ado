@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5045/api'
+const API_URL = 'http://45.236.130.38:5045/api'
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('ados_token')
