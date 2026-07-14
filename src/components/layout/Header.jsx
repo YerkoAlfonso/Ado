@@ -19,7 +19,7 @@ export default function Header({ sidebarOpen, onToggleSidebar }) {
       >
         {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
-      <h1 className="text-xl font-bold text-gray-800 flex-1">ADOS - Sistema de Diagnóstico</h1>
+      <h1 className="text-xl font-bold text-gray-800 flex-1">NeuroMosaico Sistema de Diagnóstico</h1>
       {user && (
         <div className="flex items-center gap-3">
           <span className="text-sm text-gray-600 hidden sm:block">

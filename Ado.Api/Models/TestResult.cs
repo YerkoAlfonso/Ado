@@ -10,6 +10,10 @@ public class TestResult
 
     public Guid TestId { get; set; }
 
+    public Guid? EvaluatorId { get; set; }
+
+    public string? Colegio { get; set; }
+
     public DateTime Date { get; set; }
 
     [Required, MaxLength(20)]
@@ -17,5 +21,6 @@ public class TestResult
 
     public Patient Patient { get; set; } = null!;
     public Test Test { get; set; } = null!;
+    public User? Evaluator { get; set; }
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();
 }

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import Layout from './components/layout/Layout'
 import Dashboard from './pages/Dashboard'
@@ -33,8 +34,9 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-      <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
+      <Route path="/dashboard" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/patients" element={<ProtectedRoute><Layout><PatientsPage /></Layout></ProtectedRoute>} />
       <Route path="/tests" element={<ProtectedRoute><Layout><TestsPage /></Layout></ProtectedRoute>} />
       <Route path="/tests/questions" element={<ProtectedRoute><Layout><TestQuestionsPage /></Layout></ProtectedRoute>} />

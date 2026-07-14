@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
 import QuestionCard from './QuestionCard'
 
-export default function TestRunner({ test, modules, resultId, onSaveAnswer, onComplete, onBack }) {
+export default function TestRunner({ test, modules, resultId, resultMeta, onSaveAnswer, onComplete, onBack }) {
   const [currentModuleIdx, setCurrentModuleIdx] = useState(0)
   const [answers, setAnswers] = useState({})
   const [saving, setSaving] = useState(false)
@@ -54,6 +54,26 @@ export default function TestRunner({ test, modules, resultId, onSaveAnswer, onCo
           <h2 className="font-semibold text-gray-900">{test.name}</h2>
           <span className="text-sm text-gray-500">{progress}% completado</span>
         </div>
+        {resultMeta && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 mb-3 pt-3 border-t border-gray-100 text-xs text-gray-600">
+            <div>
+              <span className="text-gray-400">Paciente:</span>
+              <p className="font-medium text-gray-900 truncate">{resultMeta.patientName || '—'}</p>
+            </div>
+            <div>
+              <span className="text-gray-400">Evaluador:</span>
+              <p className="font-medium text-gray-900 truncate">{resultMeta.evaluatorName || '—'}</p>
+            </div>
+            <div>
+              <span className="text-gray-400">Fecha:</span>
+              <p className="font-medium text-gray-900">{resultMeta.date ? new Date(resultMeta.date).toLocaleDateString('es-CL') : '—'}</p>
+            </div>
+            <div>
+              <span className="text-gray-400">Colegio:</span>
+              <p className="font-medium text-gray-900 truncate">{resultMeta.colegio || '—'}</p>
+            </div>
+          </div>
+        )}
         <div className="w-full bg-gray-200 rounded-full h-2">
           <div className="bg-indigo-600 h-2 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
         </div>

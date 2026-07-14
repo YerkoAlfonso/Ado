@@ -451,8 +451,14 @@ namespace Ado.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Colegio")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("EvaluatorId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid");
@@ -466,6 +472,8 @@ namespace Ado.Api.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EvaluatorId");
 
                     b.HasIndex("PatientId");
 
@@ -680,6 +688,11 @@ namespace Ado.Api.Migrations
 
             modelBuilder.Entity("Ado.Api.Models.TestResult", b =>
                 {
+                    b.HasOne("Ado.Api.Models.User", "Evaluator")
+                        .WithMany()
+                        .HasForeignKey("EvaluatorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Ado.Api.Models.Patient", "Patient")
                         .WithMany("TestResults")
                         .HasForeignKey("PatientId")
@@ -691,6 +704,8 @@ namespace Ado.Api.Migrations
                         .HasForeignKey("TestId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Evaluator");
 
                     b.Navigation("Patient");
 

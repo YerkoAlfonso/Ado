@@ -9,6 +9,9 @@ public class ResultDto
     public string TestName { get; set; } = string.Empty;
     public DateTime Date { get; set; }
     public string Status { get; set; } = string.Empty;
+    public Guid? EvaluatorId { get; set; }
+    public string? EvaluatorName { get; set; }
+    public string? Colegio { get; set; }
 }
 
 public class ResultDetailDto
@@ -21,6 +24,9 @@ public class ResultDetailDto
     public string TestName { get; set; } = string.Empty;
     public DateTime Date { get; set; }
     public string Status { get; set; } = string.Empty;
+    public Guid? EvaluatorId { get; set; }
+    public string? EvaluatorName { get; set; }
+    public string? Colegio { get; set; }
     public List<ModuleScoreDto> ModuleScores { get; set; } = new();
     public List<AnswerDto> Answers { get; set; } = new();
 }
@@ -50,6 +56,9 @@ public class CreateResultRequest
 {
     public Guid PatientId { get; set; }
     public Guid TestId { get; set; }
+    public Guid? EvaluatorId { get; set; }
+    public string? Colegio { get; set; }
+    public DateTime? Date { get; set; }
 }
 
 public class SaveAnswerRequest

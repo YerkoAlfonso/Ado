@@ -16,6 +16,7 @@ public class ResultService : IResultService
         await _context.TestResults
             .Include(r => r.Patient)
             .Include(r => r.Test)
+            .Include(r => r.Evaluator)
             .OrderByDescending(r => r.Date)
             .Select(r => new ResultDto
             {
@@ -25,7 +26,10 @@ public class ResultService : IResultService
                 TestId = r.TestId,
                 TestName = r.Test.Name,
                 Date = r.Date,
-                Status = r.Status
+                Status = r.Status,
+                EvaluatorId = r.EvaluatorId,
+                EvaluatorName = r.Evaluator != null ? r.Evaluator.Nombre + " " + r.Evaluator.ApellidoPaterno : null,
+                Colegio = r.Colegio
             })
             .ToListAsync();
 
@@ -34,6 +38,7 @@ public class ResultService : IResultService
         var result = await _context.TestResults
             .Include(r => r.Patient)
             .Include(r => r.Test)
+            .Include(r => r.Evaluator)
             .Include(r => r.Answers)
                 .ThenInclude(a => a.Question)
                     .ThenInclude(q => q.Options)
@@ -74,6 +79,9 @@ public class ResultService : IResultService
             TestName = result.Test.Name,
             Date = result.Date,
             Status = result.Status,
+            EvaluatorId = result.EvaluatorId,
+            EvaluatorName = result.Evaluator != null ? result.Evaluator.Nombre + " " + result.Evaluator.ApellidoPaterno : null,
+            Colegio = result.Colegio,
             ModuleScores = moduleScores,
             Answers = result.Answers.Select(a =>
             {
@@ -98,6 +106,7 @@ public class ResultService : IResultService
         await _context.TestResults
             .Include(r => r.Patient)
             .Include(r => r.Test)
+            .Include(r => r.Evaluator)
             .Where(r => r.PatientId == patientId)
             .OrderByDescending(r => r.Date)
             .Select(r => new ResultDto
@@ -108,7 +117,10 @@ public class ResultService : IResultService
                 TestId = r.TestId,
                 TestName = r.Test.Name,
                 Date = r.Date,
-                Status = r.Status
+                Status = r.Status,
+                EvaluatorId = r.EvaluatorId,
+                EvaluatorName = r.Evaluator != null ? r.Evaluator.Nombre + " " + r.Evaluator.ApellidoPaterno : null,
+                Colegio = r.Colegio
             })
             .ToListAsync();
 
@@ -119,7 +131,9 @@ public class ResultService : IResultService
             Id = Guid.NewGuid(),
             PatientId = request.PatientId,
             TestId = request.TestId,
-            Date = DateTime.UtcNow,
+            EvaluatorId = request.EvaluatorId,
+            Colegio = request.Colegio,
+            Date = request.Date ?? DateTime.UtcNow,
             Status = "pending"
         };
         _context.TestResults.Add(result);

@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { LayoutDashboard, Users, ClipboardList, ClipboardPlus, FileText, ClipboardPenLine, UserCog, Settings, ChevronDown, ChevronRight } from 'lucide-react'
 
 const links = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/patients', label: 'Pacientes', icon: Users },
   { to: '/take-test', label: 'Tomar Prueba', icon: ClipboardPlus },
   { to: '/results', label: 'Resultados', icon: FileText },

@@ -69,6 +69,10 @@ public class AppDbContext : DbContext
                 .WithMany(t => t.TestResults)
                 .HasForeignKey(r => r.TestId)
                 .OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(r => r.Evaluator)
+                .WithMany()
+                .HasForeignKey(r => r.EvaluatorId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Answer>(e =>

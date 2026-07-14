@@ -36,6 +36,14 @@ export default function ResultView({ result, modules, answers, onDownloadPdf, on
             <p className="text-gray-500">Fecha de evaluación</p>
             <p className="font-medium text-gray-900">{result?.date ? formatDate(result.date) : '—'}</p>
           </div>
+          <div>
+            <p className="text-gray-500">Evaluador</p>
+            <p className="font-medium text-gray-900">{result?.evaluatorName || '—'}</p>
+          </div>
+          <div>
+            <p className="text-gray-500">Colegio</p>
+            <p className="font-medium text-gray-900">{result?.colegio || '—'}</p>
+          </div>
         </div>
       </div>
 
