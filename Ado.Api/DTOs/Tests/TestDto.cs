@@ -6,6 +6,8 @@ public class TestDto
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
+    public Guid? ClassificationTableId { get; set; }
+    public string? ClassificationTableName { get; set; }
     public List<ModuleDto> Modules { get; set; } = new();
 }
 
@@ -16,6 +18,8 @@ public class TestListItem
     public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public int ModuleCount { get; set; }
+    public Guid? ClassificationTableId { get; set; }
+    public string? ClassificationTableName { get; set; }
 }
 
 public class ModuleDto
@@ -68,12 +72,14 @@ public class CreateTestRequest
 {
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public Guid? ClassificationTableId { get; set; }
 }
 
 public class UpdateTestRequest
 {
     public string? Name { get; set; }
     public string? Description { get; set; }
+    public Guid? ClassificationTableId { get; set; }
 }
 
 public class CreateModuleRequest

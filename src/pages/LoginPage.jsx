@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router-dom'
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('admin@ado.com')
-  const [password, setPassword] = useState('admin123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -60,7 +60,6 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="text-xs text-gray-400 text-center mt-4">
-          Demo: admin@ado.com / admin123
         </p>
       </div>
     </div>

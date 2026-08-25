@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ClipboardPlus } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ClipboardPlus, Save } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import SearchableSelect from '../components/ui/SearchableSelect'
 import TestRunner from '../components/results/TestRunner'
@@ -8,9 +8,13 @@ import patientService from '../services/patientService'
 import userService from '../services/userService'
 import testService from '../services/testService'
 import resultService from '../services/resultService'
+import { useToast } from '../components/ui/Toast'
 
 export default function TakeTestPage() {
   const navigate = useNavigate()
+  const toast = useToast()
+  const [searchParams] = useSearchParams()
+  const resumeId = searchParams.get('resume')
   const { user: currentUser } = useAuth()
   const [patients, setPatients] = useState([])
   const [users, setUsers] = useState([])
@@ -24,7 +28,13 @@ export default function TakeTestPage() {
   const [resultMeta, setResultMeta] = useState(null)
   const [started, setStarted] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [diagnostico, setDiagnostico] = useState('')
+  const [autoClasificacion, setAutoClasificacion] = useState('')
+  const [clasificacion, setClasificacion] = useState('')
+  const [savingDiagnostico, setSavingDiagnostico] = useState(false)
+  const [diagnosticoSaved, setDiagnosticoSaved] = useState(false)
   const [testData, setTestData] = useState(null)
+  const [initialAnswers, setInitialAnswers] = useState({})
 
   useEffect(() => {
     Promise.all([
@@ -38,56 +48,175 @@ export default function TakeTestPage() {
     })
   }, [])
 
+  useEffect(() => {
+    if (!resumeId) return
+    let cancelled = false
+
+    const loadResume = async () => {
+      try {
+        const result = await resultService.getById(resumeId)
+        if (cancelled) return
+        if (!result || result.status === 'complete') {
+          navigate('/results')
+          return
+        }
+
+        const test = await testService.getTestById(result.testId)
+        if (cancelled) return
+
+        setTestData(test)
+        setResultId(result.id)
+        setResultMeta({
+          patientName: result.patientName || '',
+          evaluatorName: result.evaluatorName || '',
+          date: result.date ? result.date.slice(0, 10) : '',
+          colegio: result.colegio || ''
+        })
+        setInitialAnswers((result.answers || []).reduce((acc, a) => {
+          acc[a.questionId] = a.value
+          return acc
+        }, {}))
+        setDiagnostico(result.diagnostico || '')
+        setStarted(true)
+      } catch {
+        if (!cancelled) navigate('/results')
+      }
+    }
+
+    loadResume()
+    return () => { cancelled = true }
+  }, [resumeId])
+
   const handleStart = async () => {
     if (!selectedPatient || !selectedTest) return
-    const result = await resultService.create({
-      patientId: selectedPatient,
-      testId: selectedTest,
-      evaluatorId: selectedEvaluator || undefined,
-      colegio: colegio || undefined,
-      date: applicationDate
-    })
-    const test = await testService.getTestById(selectedTest)
-    const patient = patients.find(p => p.id === selectedPatient)
-    const evaluator = users.find(u => u.id === selectedEvaluator)
-    setTestData(test)
-    setResultId(result.id)
-    setResultMeta({
-      patientName: patient?.name || '',
-      evaluatorName: evaluator ? `${evaluator.nombre} ${evaluator.apellidoPaterno || ''}`.trim() : '',
-      date: applicationDate,
-      colegio
-    })
-    setStarted(true)
+    try {
+      const result = await resultService.create({
+        patientId: selectedPatient,
+        testId: selectedTest,
+        evaluatorId: selectedEvaluator || undefined,
+        colegio: colegio || undefined,
+        date: applicationDate
+      })
+      const test = await testService.getTestById(selectedTest)
+      const patient = patients.find(p => p.id === selectedPatient)
+      const evaluator = users.find(u => u.id === selectedEvaluator)
+      setTestData(test)
+      setResultId(result.id)
+      setResultMeta({
+        patientName: patient?.name || '',
+        evaluatorName: evaluator ? `${evaluator.nombre} ${evaluator.apellidoPaterno || ''}`.trim() : '',
+        date: applicationDate,
+        colegio
+      })
+      setStarted(true)
+    } catch {
+      toast.error('No se pudo iniciar la evaluación.')
+    }
   }
 
   const handleSaveAnswer = async (data) => {
-    await resultService.saveAnswer(data)
+    try {
+      await resultService.saveAnswer(data)
+    } catch {
+      toast.error('No se pudo guardar la respuesta.')
+    }
   }
 
   const handleComplete = async () => {
     if (resultId) {
-      await resultService.complete(resultId)
-      setCompleted(true)
+      try {
+        const updated = await resultService.complete(resultId)
+        setAutoClasificacion(updated?.clasificacion || '')
+        setClasificacion(updated?.clasificacion || '')
+        setCompleted(true)
+        toast.success('Prueba completada correctamente.')
+      } catch {
+        toast.error('No se pudo completar la prueba.')
+      }
     }
   }
 
   const handleBack = () => {
+    if (resumeId) {
+      navigate('/patients')
+      return
+    }
     setStarted(false)
     setCompleted(false)
     setResultId(null)
     setTestData(null)
     setResultMeta(null)
+    setDiagnostico('')
+    setAutoClasificacion('')
+    setClasificacion('')
+    setDiagnosticoSaved(false)
+  }
+
+  const handleSaveDiagnostico = async () => {
+    if (!diagnostico) return
+    setSavingDiagnostico(true)
+    try {
+      await resultService.saveDiagnostico(resultId, { diagnostico, clasificacion })
+      setDiagnosticoSaved(true)
+      toast.success('Resultados guardados correctamente.')
+    } catch {
+      toast.error('No se pudieron guardar los resultados.')
+    } finally {
+      setSavingDiagnostico(false)
+    }
   }
 
   if (completed) {
     return (
-      <div className="text-center py-16">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-6">
-          <ClipboardPlus size={32} className="text-green-600" />
+      <div className="max-w-2xl mx-auto">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-6">
+            <ClipboardPlus size={32} className="text-green-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Prueba completada</h2>
+          <p className="text-gray-500">Las respuestas han sido guardadas exitosamente.</p>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Prueba completada</h2>
-        <p className="text-gray-500 mb-8">Las respuestas han sido guardadas exitosamente.</p>
+
+        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6 space-y-5">
+          <h3 className="font-semibold text-gray-800 border-b border-gray-100 pb-2">3. RESULTADOS</h3>
+          {autoClasificacion && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Clasificación</label>
+              <input
+                type="text"
+                value={clasificacion}
+                onChange={e => { setClasificacion(e.target.value); setDiagnosticoSaved(false) }}
+                disabled={diagnosticoSaved}
+                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+              />
+              <p className="text-xs text-gray-400 mt-1">Sugerida automáticamente según la tabla de clasificación de la prueba. Puedes editarla.</p>
+            </div>
+          )}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Observaciones al Diagnóstico</label>
+            <textarea
+              value={diagnostico}
+              onChange={e => { setDiagnostico(e.target.value); setDiagnosticoSaved(false) }}
+              placeholder="Escribe las observaciones del diagnóstico..."
+              rows={5}
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-y"
+              disabled={diagnosticoSaved}
+            />
+          </div>
+          {!diagnosticoSaved ? (
+            <button
+              onClick={handleSaveDiagnostico}
+              disabled={savingDiagnostico || (!diagnostico.trim() && !clasificacion.trim())}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm font-medium transition-colors"
+            >
+              <Save size={16} />
+              {savingDiagnostico ? 'Guardando...' : 'Guardar resultados'}
+            </button>
+          ) : (
+            <p className="text-sm text-green-600 font-medium">✓ Resultados guardados</p>
+          )}
+        </div>
+
         <div className="flex justify-center gap-4">
           <button
             onClick={() => navigate(`/results/${resultId}`)}
@@ -108,15 +237,19 @@ export default function TakeTestPage() {
 
   if (started && testData && resultId) {
     return (
-      <TestRunner
-        test={testData}
-        resultMeta={resultMeta}
-        modules={testData.modules || []}
-        resultId={resultId}
-        onSaveAnswer={handleSaveAnswer}
-        onComplete={handleComplete}
-        onBack={handleBack}
-      />
+        <TestRunner
+          test={testData}
+          resultMeta={resultMeta}
+          modules={testData.modules || []}
+          resultId={resultId}
+          onSaveAnswer={handleSaveAnswer}
+          onComplete={handleComplete}
+          onBack={handleBack}
+          diagnostico={diagnostico}
+          onDiagnosticoChange={setDiagnostico}
+          onSaveDiagnostico={handleSaveDiagnostico}
+          initialAnswers={initialAnswers}
+        />
     )
   }
 

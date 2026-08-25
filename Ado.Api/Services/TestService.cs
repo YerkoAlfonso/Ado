@@ -23,7 +23,9 @@ public class TestService : ITestService
                 Name = t.Name,
                 Description = t.Description,
                 CreatedAt = t.CreatedAt,
-                ModuleCount = t.Modules.Count
+                ModuleCount = t.Modules.Count,
+                ClassificationTableId = t.ClassificationTableId,
+                ClassificationTableName = t.ClassificationTable != null ? t.ClassificationTable.Name : null
             })
             .ToListAsync();
 
@@ -39,6 +41,8 @@ public class TestService : ITestService
                 Name = t.Name,
                 Description = t.Description,
                 CreatedAt = t.CreatedAt,
+                ClassificationTableId = t.ClassificationTableId,
+                ClassificationTableName = t.ClassificationTable != null ? t.ClassificationTable.Name : null,
                 Modules = t.Modules.Select(m => new ModuleDto
                 {
                     Id = m.Id,
@@ -72,6 +76,7 @@ public class TestService : ITestService
             Id = Guid.NewGuid(),
             Name = request.Name,
             Description = request.Description,
+            ClassificationTableId = request.ClassificationTableId,
             CreatedAt = DateTime.UtcNow
         };
         _context.Tests.Add(test);
@@ -82,7 +87,9 @@ public class TestService : ITestService
             Name = test.Name,
             Description = test.Description,
             CreatedAt = test.CreatedAt,
-            ModuleCount = 0
+            ModuleCount = 0,
+            ClassificationTableId = test.ClassificationTableId,
+            ClassificationTableName = test.ClassificationTable != null ? test.ClassificationTable.Name : null
         };
     }
 
@@ -93,15 +100,26 @@ public class TestService : ITestService
 
         if (request.Name != null) test.Name = request.Name;
         if (request.Description != null) test.Description = request.Description;
+        test.ClassificationTableId = request.ClassificationTableId;
 
         await _context.SaveChangesAsync();
+
+        var tableName = test.ClassificationTableId.HasValue
+            ? await _context.ClassificationTables
+                .Where(t => t.Id == test.ClassificationTableId)
+                .Select(t => t.Name)
+                .FirstOrDefaultAsync()
+            : null;
+
         return new TestListItem
         {
             Id = test.Id,
             Name = test.Name,
             Description = test.Description,
             CreatedAt = test.CreatedAt,
-            ModuleCount = await _context.Modules.CountAsync(m => m.TestId == id)
+            ModuleCount = await _context.Modules.CountAsync(m => m.TestId == id),
+            ClassificationTableId = test.ClassificationTableId,
+            ClassificationTableName = tableName
         };
     }
 
@@ -231,6 +249,7 @@ public class TestService : ITestService
             Id = Guid.NewGuid(),
             Code = request.Code,
             Title = request.Title,
+            CodeTitle = Question.ComputeCodeTitle(request.Code, request.Title),
             Description = request.Description
         };
         _context.Questions.Add(question);
@@ -278,6 +297,7 @@ public class TestService : ITestService
         if (request.Code != null) question.Code = request.Code;
         if (request.Title != null) question.Title = request.Title;
         if (request.Description != null) question.Description = request.Description;
+        question.CodeTitle = Question.ComputeCodeTitle(question.Code, question.Title);
 
         if (request.Options != null)
         {

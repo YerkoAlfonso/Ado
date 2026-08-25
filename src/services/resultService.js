@@ -35,6 +35,46 @@ const resultService = {
 
   saveAnswers(answerList) {
     return api.post('/results/answers', { answers: answerList })
+  },
+
+  saveDiagnostico(id, data) {
+    return api.put(`/results/${id}/diagnostico`, data)
+  },
+
+  saveDescripcionResultados(id, descripcionResultados) {
+    return api.put(`/results/${id}/descripcion-resultados`, { descripcionResultados })
+  },
+
+  generateDiagnostico(id) {
+    return api.post(`/results/${id}/generar-diagnostico`)
+  },
+
+  saveRecomendaciones(id, data) {
+    return api.put(`/results/${id}/recomendaciones`, data)
+  },
+
+  getFirmas(id) {
+    return api.get(`/results/${id}/firmas`)
+  },
+
+  saveFirmas(id, firmas) {
+    return api.put(`/results/${id}/firmas`, firmas)
+  },
+
+  saveResumenAnamnesis(id, resumen) {
+    return api.put(`/results/${id}/resumen-anamnesis`, { resumenAnamnesis: resumen })
+  },
+
+  generateResumen(id) {
+    return api.post(`/results/${id}/generar-antecedentes`)
+  },
+
+  saveInformeEnviado(id, informeEnviado) {
+    return api.put(`/results/${id}/informe-enviado`, { informeEnviado })
+  },
+
+  downloadPdf(id) {
+    return api.download(`/results/${id}/pdf`)
   }
 }
 

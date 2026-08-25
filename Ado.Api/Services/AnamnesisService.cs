@@ -10,7 +10,10 @@ public class AnamnesisService : IAnamnesisService
 {
     private readonly AppDbContext _context;
 
-    public AnamnesisService(AppDbContext context) => _context = context;
+    public AnamnesisService(AppDbContext context)
+    {
+        _context = context;
+    }
 
     // ───────── Templates ─────────
 
@@ -27,36 +30,63 @@ public class AnamnesisService : IAnamnesisService
             })
             .ToListAsync();
 
-    public async Task<AnamnesisTemplateDto?> GetTemplateByIdAsync(Guid id) =>
-        await _context.AnamnesisTemplates
+    public async Task<AnamnesisTemplateDto?> GetTemplateByIdAsync(Guid id)
+    {
+        var template = await _context.AnamnesisTemplates
+            .Include(t => t.Modules.OrderBy(m => m.Order))
             .Include(t => t.TemplateQuestions.OrderBy(j => j.Order))
                 .ThenInclude(j => j.Question)
                     .ThenInclude(q => q.Options)
-            .Select(t => new AnamnesisTemplateDto
-            {
-                Id = t.Id,
-                Name = t.Name,
-                Description = t.Description,
-                CreatedAt = t.CreatedAt,
-                Questions = t.TemplateQuestions.Select(j => new AnamnesisTemplateQuestionDto
-                {
-                    Id = j.Id,
-                    QuestionId = j.QuestionId,
-                    Label = j.Question.Label,
-                    Description = j.Question.Description,
-                    Type = j.Question.Type,
-                    Order = j.Order,
-                    Required = j.Required,
-                    Options = j.Question.Options.OrderBy(o => o.Order).Select(o => new AnamnesisQuestionOptionDto
-                    {
-                        Id = o.Id,
-                        Value = o.Value,
-                        Label = o.Label,
-                        Order = o.Order
-                    }).ToList()
-                }).ToList()
-            })
             .FirstOrDefaultAsync(t => t.Id == id);
+
+        if (template == null) return null;
+
+        var questions = template.TemplateQuestions
+            .Select(j => MapQuestion(j))
+            .ToList();
+
+        var modules = template.Modules
+            .Select(m => new AnamnesisModuleDto
+            {
+                Id = m.Id,
+                AnamnesisTemplateId = m.AnamnesisTemplateId,
+                Name = m.Name,
+                Description = m.Description,
+                Order = m.Order,
+                Questions = questions.Where(q => q.ModuleId == m.Id).ToList()
+            })
+            .ToList();
+
+        return new AnamnesisTemplateDto
+        {
+            Id = template.Id,
+            Name = template.Name,
+            Description = template.Description,
+            CreatedAt = template.CreatedAt,
+            Modules = modules,
+            Questions = questions.Where(q => q.ModuleId == null).ToList()
+        };
+    }
+
+    private static AnamnesisTemplateQuestionDto MapQuestion(AnamnesisTemplateQuestion j) =>
+        new()
+        {
+            Id = j.Id,
+            QuestionId = j.QuestionId,
+            ModuleId = j.ModuleId,
+            Label = j.Question.Label,
+            Description = j.Question.Description,
+            Type = j.Question.Type,
+            Order = j.Order,
+            Options = j.Question.Options.OrderBy(o => o.Order)
+                .Select(o => new AnamnesisQuestionOptionDto
+                {
+                    Id = o.Id,
+                    Value = o.Value,
+                    Label = o.Label,
+                    Order = o.Order
+                }).ToList()
+        };
 
     public async Task<AnamnesisTemplateListItem> CreateTemplateAsync(CreateAnamnesisTemplateRequest request)
     {
@@ -132,8 +162,7 @@ public class AnamnesisService : IAnamnesisService
                 {
                     TemplateId = j.TemplateId,
                     TemplateName = j.Template.Name,
-                    Order = j.Order,
-                    Required = j.Required
+                    Order = j.Order
                 }).ToList()
             })
             .ToListAsync();
@@ -160,8 +189,7 @@ public class AnamnesisService : IAnamnesisService
                 {
                     TemplateId = j.TemplateId,
                     TemplateName = j.Template.Name,
-                    Order = j.Order,
-                    Required = j.Required
+                    Order = j.Order
                 }).ToList()
             })
             .FirstOrDefaultAsync(q => q.Id == id);
@@ -251,8 +279,7 @@ public class AnamnesisService : IAnamnesisService
             {
                 TemplateId = j.TemplateId,
                 TemplateName = j.Template.Name,
-                Order = j.Order,
-                Required = j.Required
+                Order = j.Order
             })
             .ToListAsync();
 
@@ -300,14 +327,12 @@ public class AnamnesisService : IAnamnesisService
                     Id = Guid.NewGuid(),
                     TemplateId = templateId,
                     QuestionId = item.QuestionId,
-                    Order = item.Order,
-                    Required = item.Required
+                    Order = item.Order
                 });
             }
             else
             {
                 existing.Order = item.Order;
-                existing.Required = item.Required;
             }
         }
 
@@ -323,6 +348,98 @@ public class AnamnesisService : IAnamnesisService
         _context.AnamnesisTemplateQuestions.Remove(junction);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    // ───────── Modules ─────────
+
+    public async Task<AnamnesisModuleDto> CreateModuleAsync(Guid templateId, CreateAnamnesisModuleRequest request)
+    {
+        var order = await _context.AnamnesisModules
+            .Where(m => m.AnamnesisTemplateId == templateId)
+            .Select(m => (int?)m.Order)
+            .MaxAsync() ?? 0;
+
+        var module = new AnamnesisModule
+        {
+            Id = Guid.NewGuid(),
+            AnamnesisTemplateId = templateId,
+            Name = request.Name,
+            Description = request.Description,
+            Order = order + 1
+        };
+        _context.AnamnesisModules.Add(module);
+        await _context.SaveChangesAsync();
+
+        return new AnamnesisModuleDto
+        {
+            Id = module.Id,
+            AnamnesisTemplateId = module.AnamnesisTemplateId,
+            Name = module.Name,
+            Description = module.Description,
+            Order = module.Order,
+            Questions = new()
+        };
+    }
+
+    public async Task<AnamnesisModuleDto?> UpdateModuleAsync(Guid moduleId, UpdateAnamnesisModuleRequest request)
+    {
+        var module = await _context.AnamnesisModules.FindAsync(moduleId);
+        if (module == null) return null;
+
+        if (request.Name != null) module.Name = request.Name;
+        if (request.Description != null) module.Description = request.Description;
+
+        await _context.SaveChangesAsync();
+
+        return new AnamnesisModuleDto
+        {
+            Id = module.Id,
+            AnamnesisTemplateId = module.AnamnesisTemplateId,
+            Name = module.Name,
+            Description = module.Description,
+            Order = module.Order,
+            Questions = new()
+        };
+    }
+
+    public async Task<bool> DeleteModuleAsync(Guid moduleId)
+    {
+        var module = await _context.AnamnesisModules.FindAsync(moduleId);
+        if (module == null) return false;
+        _context.AnamnesisModules.Remove(module);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<AnamnesisTemplateDto?> AssignQuestionsToModuleAsync(Guid moduleId, AssignQuestionsToModuleRequest request)
+    {
+        var module = await _context.AnamnesisModules.FindAsync(moduleId);
+        if (module == null) return null;
+
+        foreach (var questionId in request.QuestionIds)
+        {
+            var junction = await _context.AnamnesisTemplateQuestions
+                .FirstOrDefaultAsync(j => j.TemplateId == module.AnamnesisTemplateId && j.QuestionId == questionId);
+            if (junction == null) continue;
+            junction.ModuleId = moduleId;
+        }
+
+        await _context.SaveChangesAsync();
+        return await GetTemplateByIdAsync(module.AnamnesisTemplateId);
+    }
+
+    public async Task<AnamnesisTemplateDto?> RemoveQuestionFromModuleAsync(Guid moduleId, Guid questionId)
+    {
+        var module = await _context.AnamnesisModules.FindAsync(moduleId);
+        if (module == null) return null;
+
+        var junction = await _context.AnamnesisTemplateQuestions
+            .FirstOrDefaultAsync(j => j.TemplateId == module.AnamnesisTemplateId && j.QuestionId == questionId);
+        if (junction == null) return null;
+
+        junction.ModuleId = null;
+        await _context.SaveChangesAsync();
+        return await GetTemplateByIdAsync(module.AnamnesisTemplateId);
     }
 
     // ───────── Records ─────────

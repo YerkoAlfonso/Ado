@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Search, HelpCircle } from 'lucide-react'
 import Modal from '../components/layout/Modal'
 import testService from '../services/testService'
+import { useToast } from '../components/ui/Toast'
 
 export default function TestQuestionsPage() {
+  const toast = useToast()
   const [questions, setQuestions] = useState([])
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
@@ -23,20 +25,31 @@ export default function TestQuestionsPage() {
   }
 
   const handleSubmit = async (data) => {
-    if (editingQuestion) {
-      await testService.updateQuestion(editingQuestion.id, data)
-    } else {
-      await testService.createQuestion(data)
+    try {
+      if (editingQuestion) {
+        await testService.updateQuestion(editingQuestion.id, data)
+        toast.success('Pregunta actualizada correctamente.')
+      } else {
+        await testService.createQuestion(data)
+        toast.success('Pregunta creada correctamente.')
+      }
+      setModalOpen(false)
+      setEditingQuestion(null)
+      load()
+    } catch {
+      toast.error('No se pudo guardar la pregunta.')
     }
-    setModalOpen(false)
-    setEditingQuestion(null)
-    load()
   }
 
   const handleDelete = async (q) => {
     if (window.confirm(`¿Eliminar la pregunta "${q.code}: ${q.title}"?\nSe desasignará de todos los módulos.`)) {
-      await testService.deleteQuestion(q.id)
-      load()
+      try {
+        await testService.deleteQuestion(q.id)
+        toast.success('Pregunta eliminada correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar la pregunta.')
+      }
     }
   }
 

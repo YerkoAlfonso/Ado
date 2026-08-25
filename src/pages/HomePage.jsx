@@ -8,7 +8,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col">
       <header className="px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Activity className="text-indigo-400" size={28} />
+          <img src="/Logo.jpeg" alt="NeuroMosaico" className="h-8 w-8 rounded-lg object-cover" />
           <span className="text-white font-bold text-xl">NeuroMosaico</span>
         </div>
         <button
@@ -26,9 +26,12 @@ export default function HomePage() {
               <Shield size={14} />
               Plataforma Clínica
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
-               NeuroMosaico
-            </h1>
+            <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
+              <img src="/Logo.jpeg" alt="NeuroMosaico" className="h-16 w-16 rounded-2xl object-cover shadow-lg" />
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+                NeuroMosaico
+              </h1>
+            </div>
             <p className="text-gray-400 text-lg md:text-xl max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed">
               Plataforma integral para la administración, registro y análisis
               de evaluaciones clínicas y anamnesis.
@@ -42,7 +45,7 @@ export default function HomePage() {
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </button>
               <button
-                onClick={() => navigate('/login')}
+                onClick={() => navigate('/info')}
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 border border-gray-700 text-gray-300 font-medium rounded-xl hover:border-gray-500 hover:text-white transition-colors"
               >
                 Más Información

@@ -28,6 +28,53 @@ chmod +x /tmp/dotnet-install.sh
 ln -sf /root/.dotnet/dotnet /usr/local/bin/dotnet
 ```
 
+## 2.1 Instalar ollama (IA local)
+
+La API usa **ollama** en el mismo VPS (`http://localhost:11434`) para generar diagnósticos. Sin ollama, el botón "Generar con IA" devuelve error.
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Descargar el modelo base (requerido para el diagnóstico):
+
+```bash
+ollama pull gemma2:2b
+```
+
+Crear el servicio para que arranque con el sistema:
+
+```bash
+cat > /etc/systemd/system/ollama.service << 'EOF'
+[Unit]
+Description=Ollama (IA local)
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/ollama serve
+Restart=always
+RestartSec=10
+Environment=OLLAMA_HOST=0.0.0.0:11434
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable ollama
+systemctl start ollama
+```
+
+Verificar que responde:
+
+```bash
+curl -s http://localhost:11434/api/tags
+ollama list
+```
+
+> **Nota:** el bloque `AI` de `appsettings.json` (Provider/BaseUrl/Model) apunta por defecto a `ollama` en `localhost:11434` con el modelo `gemma2:2b`. Si quieres que una prueba use otro modelo de ollama, rellena el campo `IAModelName` de esa prueba en la tabla `Tests` (si queda vacío se usa el modelo por defecto).
+
+
 ## 3. Configurar PostgreSQL
 
 ```bash
@@ -57,6 +104,7 @@ Editar estos archivos:
 | `src/services/api.js` | `API_URL = 'http://IP_DEL_VPS:5045/api'` |
 | `Ado.Api/Program.cs` | Agregar IP al CORS en `WithOrigins(...)` |
 | `Ado.Api/appsettings.json` | Cambiar `Database=adodb` y passwords |
+| `Ado.Api/appsettings.json` | Bloque `AI`: verificar `Provider=ollama`, `BaseUrl=http://localhost:11434` y `Model=gemma2:2b` |
 
 ## 5. Subir el proyecto
 

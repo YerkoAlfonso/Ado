@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
 import QuestionCard from './QuestionCard'
 
-export default function TestRunner({ test, modules, resultId, resultMeta, onSaveAnswer, onComplete, onBack }) {
+export default function TestRunner({ test, modules, resultId, resultMeta, onSaveAnswer, onComplete, onBack, diagnostico, onDiagnosticoChange, onSaveDiagnostico, initialAnswers }) {
   const [currentModuleIdx, setCurrentModuleIdx] = useState(0)
-  const [answers, setAnswers] = useState({})
+  const [answers, setAnswers] = useState(initialAnswers || {})
   const [saving, setSaving] = useState(false)
 
   const currentModule = modules[currentModuleIdx]
@@ -33,15 +33,15 @@ export default function TestRunner({ test, modules, resultId, resultMeta, onSave
     }
   }
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     setSaving(true)
-    setTimeout(() => onComplete(), 300)
+    if (diagnostico) {
+      await onSaveDiagnostico()
+    }
+    onComplete()
   }
 
   const moduleProgress = currentQuestions.filter(q => answers[q.questionId] !== undefined).length
-  const moduleAnswered = currentQuestions.length > 0
-    ? moduleProgress === currentQuestions.length
-    : false
 
   return (
     <div>
@@ -126,6 +126,21 @@ export default function TestRunner({ test, modules, resultId, resultMeta, onSave
           />
         ))}
       </div>
+
+      {isLast && (
+        <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Observaciones al Diagnóstico</label>
+            <textarea
+              value={diagnostico}
+              onChange={e => onDiagnosticoChange(e.target.value)}
+              placeholder="Escribe las observaciones del diagnóstico..."
+              rows={4}
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-y"
+            />
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <button

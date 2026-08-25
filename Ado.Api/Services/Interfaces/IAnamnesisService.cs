@@ -22,6 +22,13 @@ public interface IAnamnesisService
     Task<AnamnesisTemplateDto?> AssignQuestionsToTemplateAsync(Guid templateId, AssignQuestionsRequest request);
     Task<bool> RemoveQuestionFromTemplateAsync(Guid templateId, Guid questionId);
 
+    // Modules
+    Task<AnamnesisModuleDto> CreateModuleAsync(Guid templateId, CreateAnamnesisModuleRequest request);
+    Task<AnamnesisModuleDto?> UpdateModuleAsync(Guid moduleId, UpdateAnamnesisModuleRequest request);
+    Task<bool> DeleteModuleAsync(Guid moduleId);
+    Task<AnamnesisTemplateDto?> AssignQuestionsToModuleAsync(Guid moduleId, AssignQuestionsToModuleRequest request);
+    Task<AnamnesisTemplateDto?> RemoveQuestionFromModuleAsync(Guid moduleId, Guid questionId);
+
     // Records
     Task<List<AnamnesisRecordSummaryDto>> GetAllRecordSummariesAsync();
     Task<AnamnesisRecordDto?> GetRecordByPatientAsync(Guid patientId);

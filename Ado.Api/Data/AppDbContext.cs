@@ -20,12 +20,20 @@ public class AppDbContext : DbContext
     public DbSet<AnamnesisQuestion> AnamnesisQuestions => Set<AnamnesisQuestion>();
     public DbSet<AnamnesisQuestionOption> AnamnesisQuestionOptions => Set<AnamnesisQuestionOption>();
     public DbSet<AnamnesisTemplateQuestion> AnamnesisTemplateQuestions => Set<AnamnesisTemplateQuestion>();
+    public DbSet<AnamnesisModule> AnamnesisModules => Set<AnamnesisModule>();
     public DbSet<ModuleQuestion> ModuleQuestions => Set<ModuleQuestion>();
     public DbSet<AnamnesisRecord> AnamnesisRecords => Set<AnamnesisRecord>();
     public DbSet<AnamnesisAnswer> AnamnesisAnswers => Set<AnamnesisAnswer>();
 
+    public DbSet<Firma> Firmas => Set<Firma>();
+
     public DbSet<Region> Regions => Set<Region>();
     public DbSet<Comuna> Comunas => Set<Comuna>();
+
+    public DbSet<ClassificationTable> ClassificationTables => Set<ClassificationTable>();
+    public DbSet<ClassificationRange> ClassificationRanges => Set<ClassificationRange>();
+
+    public DbSet<ReportText> ReportTexts => Set<ReportText>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +83,14 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
+        modelBuilder.Entity<Firma>(e =>
+        {
+            e.HasOne(f => f.TestResult)
+                .WithMany(r => r.Firmas)
+                .HasForeignKey(f => f.TestResultId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Answer>(e =>
         {
             e.HasIndex(a => new { a.TestResultId, a.QuestionId }).IsUnique();
@@ -98,6 +114,19 @@ public class AppDbContext : DbContext
             e.HasOne(j => j.Question)
                 .WithMany(q => q.TemplateQuestions)
                 .HasForeignKey(j => j.QuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(j => j.Module)
+                .WithMany(m => m.TemplateQuestions)
+                .HasForeignKey(j => j.ModuleId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AnamnesisModule>(e =>
+        {
+            e.HasIndex(m => new { m.AnamnesisTemplateId, m.Order });
+            e.HasOne(m => m.AnamnesisTemplate)
+                .WithMany(t => t.Modules)
+                .HasForeignKey(m => m.AnamnesisTemplateId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -153,6 +182,27 @@ public class AppDbContext : DbContext
                 .WithMany(r => r.Comunas)
                 .HasForeignKey(c => c.RegionId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ClassificationRange>(e =>
+        {
+            e.HasOne(r => r.Table)
+                .WithMany(t => t.Ranges)
+                .HasForeignKey(r => r.ClassificationTableId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Test>(e =>
+        {
+            e.HasOne(t => t.ClassificationTable)
+                .WithMany(ct => ct.Tests)
+                .HasForeignKey(t => t.ClassificationTableId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ReportText>(e =>
+        {
+            e.HasIndex(r => new { r.Code, r.Value }).IsUnique();
         });
     }
 }

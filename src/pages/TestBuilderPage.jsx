@@ -3,13 +3,21 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, ArrowLeft, X, ChevronDown, ChevronUp } from 'lucide-react'
 import Modal from '../components/layout/Modal'
 import ModuleForm from '../components/tests/ModuleForm'
+import TestForm from '../components/tests/TestForm'
 import testService from '../services/testService'
+import classificationTableService from '../services/classificationTableService'
+import { useToast } from '../components/ui/Toast'
+
+const normalize = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 export default function TestBuilderPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const toast = useToast()
   const [test, setTest] = useState(null)
   const [loaded, setLoaded] = useState(false)
+  const [tables, setTables] = useState([])
+  const [editOpen, setEditOpen] = useState(false)
 
   useEffect(() => {
     testService.getTestById(id).then(t => {
@@ -17,15 +25,36 @@ export default function TestBuilderPage() {
       setTest(t)
       setLoaded(true)
     })
+    classificationTableService.getAll().then(setTables)
   }, [id])
+
+  const handleSubmitTest = async (data) => {
+    try {
+      await testService.updateTest(id, data)
+      const updated = await testService.getTestById(id)
+      setTest(updated)
+      setEditOpen(false)
+      toast.success('Prueba actualizada correctamente.')
+    } catch {
+      toast.error('No se pudo guardar la prueba.')
+    }
+  }
 
   if (!loaded) return null
 
-  return <TestBuilderInner test={test} />
+  return (
+    <>
+      <TestBuilderInner test={test} onEditTest={() => setEditOpen(true)} />
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Editar Prueba">
+        <TestForm test={test} tables={tables} onSubmit={handleSubmitTest} onCancel={() => setEditOpen(false)} />
+      </Modal>
+    </>
+  )
 }
 
-function TestBuilderInner({ test }) {
+function TestBuilderInner({ test, onEditTest }) {
   const navigate = useNavigate()
+  const toast = useToast()
   const [modules, setModules] = useState(() => [...(test.modules || [])].sort((a, b) => a.order - b.order))
   const [expandedModules, setExpandedModules] = useState({})
   const [modalType, setModalType] = useState(null)
@@ -53,20 +82,31 @@ function TestBuilderInner({ test }) {
   }
 
   const handleSubmitModule = async (data) => {
-    if (editingItem) {
-      await testService.updateModule(editingItem.id, data)
-    } else {
-      await testService.createModule({ ...data, testId: test.id })
+    try {
+      if (editingItem) {
+        await testService.updateModule(editingItem.id, data)
+        toast.success('Módulo actualizado correctamente.')
+      } else {
+        await testService.createModule({ ...data, testId: test.id })
+        toast.success('Módulo creado correctamente.')
+      }
+      setModalType(null)
+      setEditingItem(null)
+      refresh()
+    } catch {
+      toast.error('No se pudo guardar el módulo.')
     }
-    setModalType(null)
-    setEditingItem(null)
-    refresh()
   }
 
   const handleDeleteModule = async (mod) => {
     if (window.confirm(`¿Eliminar el módulo "${mod.name}"?`)) {
-      await testService.deleteModule(mod.id)
-      refresh()
+      try {
+        await testService.deleteModule(mod.id)
+        toast.success('Módulo eliminado correctamente.')
+        refresh()
+      } catch {
+        toast.error('No se pudo eliminar el módulo.')
+      }
     }
   }
 
@@ -79,8 +119,13 @@ function TestBuilderInner({ test }) {
 
   const handleRemoveQuestion = async (moduleId, questionId) => {
     if (window.confirm('¿Quitar esta pregunta del módulo?')) {
-      await testService.removeQuestionFromModule(moduleId, questionId)
-      refresh()
+      try {
+        await testService.removeQuestionFromModule(moduleId, questionId)
+        toast.success('Pregunta removida del módulo.')
+        refresh()
+      } catch {
+        toast.error('No se pudo remover la pregunta.')
+      }
     }
   }
 
@@ -95,14 +140,28 @@ function TestBuilderInner({ test }) {
           <div>
             <h2 className="text-xl font-bold text-gray-900">{test.name}</h2>
             <p className="text-sm text-gray-500 mt-1">{test.description}</p>
+            {test.classificationTableName && (
+              <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">
+                {test.classificationTableName}
+              </span>
+            )}
           </div>
-          <button
-            onClick={handleNewModule}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium transition-colors shrink-0"
-          >
-            <Plus size={18} />
-            Agregar Módulo
-          </button>
+          <div className="flex gap-2 shrink-0">
+            <button
+              onClick={onEditTest}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors"
+            >
+              <Pencil size={18} />
+              Editar Prueba
+            </button>
+            <button
+              onClick={handleNewModule}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium transition-colors"
+            >
+              <Plus size={18} />
+              Agregar Módulo
+            </button>
+          </div>
         </div>
       </div>
 
@@ -184,8 +243,10 @@ function TestBuilderInner({ test }) {
 }
 
 function AddQuestionModal({ open, moduleId, onClose, onAssigned, initialOrder = 1 }) {
+  const toast = useToast()
   const [tab, setTab] = useState('bank')
   const [bankQuestions, setBankQuestions] = useState([])
+  const [bankSearch, setBankSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState({})
   const [batchOrder, setBatchOrder] = useState(1)
   const [newForm, setNewForm] = useState({ code: '', title: '', description: '', options: [{ value: 0, label: '' }] })
@@ -195,6 +256,7 @@ function AddQuestionModal({ open, moduleId, onClose, onAssigned, initialOrder = 
     ;(async () => {
       const all = await testService.getAllQuestions()
       setBankQuestions(all)
+      setBankSearch('')
       setSelectedIds({})
       setBatchOrder(initialOrder)
       setNewForm({ code: '', title: '', description: '', options: [{ value: 0, label: '' }] })
@@ -209,24 +271,34 @@ function AddQuestionModal({ open, moduleId, onClose, onAssigned, initialOrder = 
   const handleAssignFromBank = async () => {
     const selected = Object.entries(selectedIds).filter(([, v]) => v).map(([qId]) => qId)
     if (selected.length === 0) return
-    const items = selected.map((qId, i) => ({
-      questionId: qId,
-      order: batchOrder + i
-    }))
-    await testService.assignQuestionsToModule(moduleId, { questions: items })
-    onAssigned()
-    onClose()
+    try {
+      const items = selected.map((qId, i) => ({
+        questionId: qId,
+        order: batchOrder + i
+      }))
+      await testService.assignQuestionsToModule(moduleId, { questions: items })
+      toast.success('Preguntas asignadas correctamente.')
+      onAssigned()
+      onClose()
+    } catch {
+      toast.error('No se pudieron asignar las preguntas.')
+    }
   }
 
   const handleCreateAndAssign = async (e) => {
     e.preventDefault()
     if (!newForm.code.trim() || !newForm.title.trim()) return
-    const created = await testService.createQuestion(newForm)
-    await testService.assignQuestionsToModule(moduleId, {
-      questions: [{ questionId: created.id, order: batchOrder }]
-    })
-    onAssigned()
-    onClose()
+    try {
+      const created = await testService.createQuestion(newForm)
+      await testService.assignQuestionsToModule(moduleId, {
+        questions: [{ questionId: created.id, order: batchOrder }]
+      })
+      toast.success('Pregunta creada y asignada correctamente.')
+      onAssigned()
+      onClose()
+    } catch {
+      toast.error('No se pudo crear la pregunta.')
+    }
   }
 
   const setNf = field => e => setNewForm(f => ({ ...f, [field]: e.target.value }))
@@ -264,8 +336,15 @@ function AddQuestionModal({ open, moduleId, onClose, onAssigned, initialOrder = 
             <p className="text-sm text-gray-500 text-center py-4">No hay preguntas disponibles en el banco.</p>
           ) : (
             <>
+              <input
+                type="text"
+                value={bankSearch}
+                onChange={e => setBankSearch(e.target.value)}
+                placeholder="Buscar pregunta..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500 mb-3"
+              />
               <div className="max-h-64 overflow-y-auto space-y-2 mb-4">
-                {bankQuestions.map(q => {
+                {bankQuestions.filter(q => normalize(`${q.code} ${q.title}`).includes(normalize(bankSearch))).map(q => {
                   const isSelected = selectedIds[q.id]
                   return (
                     <label
@@ -283,6 +362,9 @@ function AddQuestionModal({ open, moduleId, onClose, onAssigned, initialOrder = 
                     </label>
                   )
                 })}
+                {bankQuestions.filter(q => normalize(`${q.code} ${q.title}`).includes(normalize(bankSearch))).length === 0 && (
+                  <p className="text-sm text-gray-500 text-center py-4">Sin resultados para "{bankSearch}".</p>
+                )}
               </div>
               <div className="mb-4">
                 <label className="block text-xs font-medium text-gray-700 mb-1">Orden inicial</label>

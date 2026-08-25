@@ -35,11 +35,16 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:4173", "http://45.236.130.38")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:4173", "http://45.236.130.38", "https://neuromosaico.cl", "http://neuromosaico.cl")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
     });
+});
+
+builder.Services.AddHttpClient<IIAService, IAService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(300);
 });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -49,6 +54,8 @@ builder.Services.AddScoped<IResultService, ResultService>();
 builder.Services.AddScoped<IAnamnesisService, AnamnesisService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IClassificationTableService, ClassificationTableService>();
+builder.Services.AddScoped<IPdfService, PdfService>();
 
 var app = builder.Build();
 

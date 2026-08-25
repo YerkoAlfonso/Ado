@@ -10,12 +10,14 @@ export function formatDate(dateStr) {
   })
 }
 
+export const mapScore = v => v === 3 ? 2 : v === 8 ? 0 : v
+
 export function getModuleScore(answers, questions) {
   const moduleAnswers = answers.filter(a =>
     questions.some(q => q.id === a.questionId)
   )
   if (moduleAnswers.length === 0) return { total: 0, count: 0, average: 0 }
-  const total = moduleAnswers.reduce((sum, a) => sum + a.value, 0)
+  const total = moduleAnswers.reduce((sum, a) => sum + mapScore(a.value), 0)
   return {
     total,
     count: moduleAnswers.length,

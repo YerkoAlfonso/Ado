@@ -36,3 +36,13 @@ obj/
 
 # Data
 Datos/
+
+# Build artifacts
+publish/
+publish-api/
+
+# Sensitive data
+*.pdf
+
+# Tool config
+.opencode/

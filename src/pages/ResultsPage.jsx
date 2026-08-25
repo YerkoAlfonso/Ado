@@ -3,9 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FileText, Search, Eye, Trash2 } from 'lucide-react'
 import resultService from '../services/resultService'
 import { formatDate } from '../utils/helpers'
+import { useToast } from '../components/ui/Toast'
 
 export default function ResultsPage() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [searchParams] = useSearchParams()
   const [results, setResults] = useState([])
   const [search, setSearch] = useState('')
@@ -31,8 +33,13 @@ export default function ResultsPage() {
 
   const handleDelete = async (result) => {
     if (window.confirm('¿Eliminar este resultado?')) {
-      await resultService.delete(result.id)
-      load()
+      try {
+        await resultService.delete(result.id)
+        toast.success('Resultado eliminado correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar el resultado.')
+      }
     }
   }
 

@@ -1,0 +1,302 @@
+@page {
+  size: A4;
+  margin: 2cm 2.5cm;
+  @bottom-center {
+    content: "NeuroMosaico — Manual de Usuario";
+    font-size: 9px;
+    color: #999;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-size: 9px;
+    color: #666;
+  }
+}
+
+@page :first {
+  margin: 0;
+}
+
+body {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.6;
+  color: #1a1a1a;
+}
+
+h1 {
+  font-size: 28pt;
+  font-weight: 800;
+  color: #1e1b4b;
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #312e81;
+  border-bottom: 2px solid #e0e7ff;
+  padding-bottom: 6px;
+  margin-top: 2em;
+  margin-bottom: 0.8em;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 12pt;
+  font-weight: 600;
+  color: #4338ca;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  page-break-after: avoid;
+}
+
+h4 {
+  font-size: 11pt;
+  font-weight: 600;
+  color: #374151;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+}
+
+p {
+  margin-bottom: 0.6em;
+}
+
+ul, ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.8em;
+}
+
+li {
+  margin-bottom: 0.3em;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 10pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background-color: #312e81;
+  color: white;
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background-color: #f9fafb;
+}
+
+code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  background-color: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10pt;
+  color: #dc2626;
+}
+
+blockquote {
+  border-left: 4px solid #6366f1;
+  background-color: #eef2ff;
+  padding: 12px 16px;
+  margin: 1em 0;
+  border-radius: 0 8px 8px 0;
+  font-style: normal;
+}
+
+blockquote p {
+  margin-bottom: 0;
+  color: #3730a3;
+  font-size: 10pt;
+}
+
+.screenshot-placeholder {
+  border: 2px dashed #c7d2fe;
+  background-color: #eef2ff;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  margin: 1em 0;
+  color: #6366f1;
+  font-size: 10pt;
+  font-style: italic;
+  page-break-inside: avoid;
+}
+
+.warning-box {
+  border: 1px solid #fbbf24;
+  background-color: #fffbeb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 1em 0;
+  page-break-inside: avoid;
+}
+
+.warning-box::before {
+  content: "⚠ Nota importante: ";
+  font-weight: 700;
+  color: #d97706;
+}
+
+.info-box {
+  border: 1px solid #60a5fa;
+  background-color: #eff6ff;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 1em 0;
+  page-break-inside: avoid;
+}
+
+.info-box::before {
+  content: "ℹ Información: ";
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.admin-badge {
+  display: inline-block;
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 8pt;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background-color: #4f46e5;
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Cover page styles */
+.cover-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+  color: white;
+  padding: 3cm;
+  margin: -2cm -2.5cm;
+}
+
+.cover-page h1 {
+  color: white;
+  font-size: 42pt;
+  margin-bottom: 0.2em;
+  letter-spacing: -1px;
+}
+
+.cover-page .subtitle {
+  font-size: 16pt;
+  color: #c7d2fe;
+  margin-bottom: 2em;
+  font-weight: 300;
+}
+
+.cover-page .org-name {
+  font-size: 11pt;
+  color: #a5b4fc;
+  margin-top: 3em;
+  font-weight: 500;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  padding-top: 1.5em;
+}
+
+.cover-page .version {
+  font-size: 10pt;
+  color: #818cf8;
+  margin-top: 1em;
+}
+
+/* TOC styles */
+.toc {
+  page-break-after: always;
+}
+
+.toc h2 {
+  border-bottom: 3px solid #312e81;
+}
+
+.toc ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.toc li {
+  padding: 6px 0;
+  border-bottom: 1px dotted #d1d5db;
+  font-size: 11pt;
+}
+
+.toc li.level-2 {
+  padding-left: 1.5em;
+  font-size: 10pt;
+  color: #4b5563;
+}
+
+.toc li strong {
+  color: #312e81;
+}
+
+/* Section breaks */
+.section-break {
+  page-break-before: always;
+}
+
+/* Field table for forms */
+.field-table td:first-child {
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+  width: 180px;
+}
+
+.field-table td:nth-child(2) {
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Key shortcut */
+kbd {
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 9pt;
+  font-family: monospace;
+  box-shadow: 0 1px 0 #d1d5db;
+}

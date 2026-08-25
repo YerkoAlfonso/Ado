@@ -6,6 +6,17 @@ public class AnamnesisTemplateDto
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
+    public List<AnamnesisModuleDto> Modules { get; set; } = new();
+    public List<AnamnesisTemplateQuestionDto> Questions { get; set; } = new();
+}
+
+public class AnamnesisModuleDto
+{
+    public Guid Id { get; set; }
+    public Guid AnamnesisTemplateId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public int Order { get; set; }
     public List<AnamnesisTemplateQuestionDto> Questions { get; set; } = new();
 }
 
@@ -22,11 +33,11 @@ public class AnamnesisTemplateQuestionDto
 {
     public Guid Id { get; set; }
     public Guid QuestionId { get; set; }
+    public Guid? ModuleId { get; set; }
     public string Label { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string Type { get; set; } = "text";
     public int Order { get; set; }
-    public bool Required { get; set; }
     public List<AnamnesisQuestionOptionDto> Options { get; set; } = new();
 }
 
@@ -53,7 +64,6 @@ public class AnamnesisQuestionTemplateRef
     public Guid TemplateId { get; set; }
     public string TemplateName { get; set; } = string.Empty;
     public int Order { get; set; }
-    public bool Required { get; set; }
 }
 
 public class CreateAnamnesisTemplateRequest
@@ -100,7 +110,23 @@ public class AssignQuestionItem
 {
     public Guid QuestionId { get; set; }
     public int Order { get; set; }
-    public bool Required { get; set; }
+}
+
+public class CreateAnamnesisModuleRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+}
+
+public class UpdateAnamnesisModuleRequest
+{
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+}
+
+public class AssignQuestionsToModuleRequest
+{
+    public List<Guid> QuestionIds { get; set; } = new();
 }
 
 public class AnamnesisRecordDto

@@ -14,5 +14,6 @@ public class AnamnesisTemplate
     public DateTime CreatedAt { get; set; }
 
     public ICollection<AnamnesisTemplateQuestion> TemplateQuestions { get; set; } = new List<AnamnesisTemplateQuestion>();
+    public ICollection<AnamnesisModule> Modules { get; set; } = new List<AnamnesisModule>();
     public ICollection<AnamnesisRecord> Records { get; set; } = new List<AnamnesisRecord>();
 }

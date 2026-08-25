@@ -12,164 +12,23 @@ public static class SeedData
 
         await context.Database.MigrateAsync();
 
-        if (await context.Tests.AnyAsync())
-            return;
-
-        var testId = Guid.NewGuid();
-        var mod1Id = Guid.NewGuid();
-        var mod2Id = Guid.NewGuid();
-        var mod3Id = Guid.NewGuid();
-
-        var test = new Test
+        if (!await context.Users.AnyAsync(u => u.Email == "admin@ado.com"))
         {
-            Id = testId,
-            Name = "ADOS-2",
-            Description = "Escala de Observación para el Diagnóstico del Autismo - 2da Edición. Evalúa comunicación, interacción social y conductas repetitivas.",
-            CreatedAt = new DateTime(2025, 1, 1)
-        };
-
-        var modules = new List<Module>
-        {
-            new() { Id = mod1Id, TestId = testId, Name = "Lenguaje y comunicación", Description = "Evaluación de la comunicación expresiva y receptiva", Order = 1 },
-            new() { Id = mod2Id, TestId = testId, Name = "Interacción social", Description = "Evaluación de la interacción social y atención conjunta", Order = 2 },
-            new() { Id = mod3Id, TestId = testId, Name = "Conductas repetitivas", Description = "Evaluación de intereses sensoriales y comportamientos estereotipados", Order = 3 }
-        };
-
-        context.Tests.Add(test);
-        context.Modules.AddRange(modules);
-
-        var questionDefs = new (string Code, string Title, string Description, Guid ModuleId, int Order, (int Value, string Label)[] Options)[]
-        {
-            // Mod 1
-            ("A-1", "Complejidad del lenguaje expresivo espontáneo", "Este ítem codifica la complejidad del lenguaje expresivo espontáneo que se produjo durante la sesión.", mod1Id, 1, new[] {
-                (0, "Uso regular de verbalizaciones de dos o más palabras"),
-                (1, "Solo uso ocasional de frases; en general palabras sueltas"),
-                (2, "Solo se reconocen palabras sueltas o aproximaciones de palabras; debe utilizar por lo menos cinco palabras distintas a lo largo de la sesión"),
-                (3, "Por lo menos una palabra o aproximación de palabra, pero menos de cinco palabras dichas durante la sesión"),
-                (4, "No hay uso espontáneo de palabras ni aproximaciones de palabras") }),
-            ("A-2", "Frecuencia de las vocalizaciones espontáneas dirigidas a otros", "Evalúa la frecuencia con que el evaluado dirige vocalizaciones hacia el familiar o el cuidador durante la sesión.", mod1Id, 2, new[] {
-                (0, "El evaluado dirige vocalizaciones hacia el familiar o el cuidador en varios contextos pragmáticos"),
-                (1, "El evaluado dirige vocalizaciones hacia el familiar o el cuidador en sólo un contexto pragmático"),
-                (2, "El evaluado dirige una vocalización al familiar de manera inconsistente en pocos contextos"),
-                (3, "El evaluado no dirige vocalizaciones nunca o casi nunca al familiar, al examinador o al cuidador") }),
-            ("A-3", "Entonación de las vocalizaciones o verbalizaciones", "Evalúa la entonación y prosodia del evaluado durante la sesión.", mod1Id, 3, new[] {
-                (0, "El evaluado evidencia entonación normal, con variaciones de tono y sin peculiaridades"),
-                (1, "El evaluado presenta poca variación de timbre o tono"),
-                (2, "El evaluado evidencia entonación rara o acento inapropiado"),
-                (8, "No hay suficientes vocalizaciones para poder evaluar la entonación") }),
-            ("A-5", "Uso estereotipado o idiosincrásico de palabras o frases", "Evalúa la presencia de lenguaje estereotipado o idiosincrásico.", mod1Id, 4, new[] {
-                (0, "El evaluado no realiza palabras o frases estereotipadas ni idiosincrásicas durante la situación de evaluación"),
-                (1, "El evaluado utiliza algunas frases o palabras de forma repetitiva, pero no afecta la situación comunicativa"),
-                (2, "El evaluado utiliza vocalizaciones estereotipadas, palabras o frases extrañas, lo que afecta parcialmente la comunicación"),
-                (3, "El lenguaje del evaluado se caracteriza por un habla extraña y estereotipada, lo que se mantiene a lo largo de toda la situación de evaluación"),
-                (8, "El lenguaje es demasiado limitado para poder evaluar este ítem") }),
-            ("A-7", "Señalar", "Evalúa la capacidad del evaluado para señalar con el dedo índice.", mod1Id, 5, new[] {
-                (0, "El usuario señala con el dedo índice para mostrar una referencia dirigida visualmente a un objeto"),
-                (1, "El usuario señala para referirse a objetos o expresar interés, pero el señalamiento no es tan consistente"),
-                (2, "El usuario señala sin coordinación entre la mirada y vocalizaciones, además de carecer de propósito para expresar"),
-                (3, "El usuario no señala") }),
-            ("A-8", "Gestos", "Evalúa el uso de gestos por parte del evaluado durante la sesión.", mod1Id, 6, new[] {
-                (0, "El evaluado utiliza varios gestos descriptivos de carácter típico o idiosincrásicos y altamente comunicativos"),
-                (1, "El evaluado utiliza algunos gestos descriptivos, los que son limitados en variabilidad, en el contexto y en intensidad"),
-                (2, "No presenta uso de gestos descriptivos convencionales, instrumentales o emocionales"),
-                (8, "Ninguna de las anteriores") }),
-            // Mod 2
-            ("B-1", "Contacto visual inusual", "Evalúa la calidad y frecuencia del contacto visual del evaluado.", mod2Id, 1, new[] {
-                (0, "El evaluado presenta mirada apropiada, la que se caracteriza por ser inequívoca, flexible, modulada socialmente"),
-                (1, "El evaluado dirige algunas o pocas expresiones faciales al examinador, al familiar o al cuidador"),
-                (2, "El evaluado no dirige expresiones faciales al examinador o familiar") }),
-            ("B-3", "Expresiones faciales dirigidas a otros", "Evalúa el uso de expresiones faciales dirigidas a otras personas.", mod2Id, 2, new[] {
-                (0, "El evaluado dirige diversas expresiones faciales adecuadas al examinador o al familiar con intención de comunicar estados emocionales"),
-                (1, "El evaluado dirige algunas o pocas expresiones faciales al examinador, al familiar o al cuidador"),
-                (2, "El evaluado no dirige expresiones faciales al examinador o familiar") }),
-            ("B-4", "Integración de la mirada y otras conductas durante las iniciaciones sociales", "Evalúa cómo integra el contacto visual con otras conductas.", mod2Id, 3, new[] {
-                (0, "El evaluado utiliza eficientemente el contacto visual, junto con palabras o vocalizaciones para evidenciar una intención social"),
-                (1, "El evaluado utiliza el contacto visual y otras estrategias lingüísticas para comunicar una intención social"),
-                (2, "El evaluado utiliza el contacto visual u otras estrategias lingüísticas para comunicar una intención social"),
-                (3, "El evaluado no utiliza ni contacto visual ni otras estrategias para comunicar intención social") }),
-            ("B-5", "Disfrute compartido durante la interacción", "Evalúa el nivel de disfrute durante la interacción.", mod2Id, 4, new[] {
-                (0, "El evaluado da muestra clara de disfrute, las que son adecuadas al contexto durante la situación de evaluación"),
-                (1, "El evaluado evidencia disfrute limitado de la situación de evaluación"),
-                (2, "El evaluado muestra escaso o nulo disfrute de la interacción con el examinador") }),
-            ("B-9", "Mostrar", "Evalúa si el evaluado muestra espontáneamente juguetes u objetos.", mod2Id, 5, new[] {
-                (0, "El evaluado muestra espontáneamente juguetes u objetos durante la evaluación manteniendo contacto visual"),
-                (1, "El evaluado muestra juguetes u objetos de manera parcial e inconsistente"),
-                (2, "El evaluado no muestra objetos a otras personas") }),
-            ("B-10", "Iniciación espontánea de la atención conjunta", "Evalúa la capacidad de iniciar atención conjunta.", mod2Id, 6, new[] {
-                (0, "El evaluado utiliza el contacto visual integradamente para dirigir la atención de un adulto hacia un objeto"),
-                (1, "El evaluado hace un intento por establecer la atención conjunta con un adulto, pero no logra coordinar la mirada"),
-                (2, "El evaluado no muestra una intención de establecer atención conjunta") }),
-            ("B-11", "Respuesta a la atención conjunta", "Evalúa cómo responde a intentos de atención conjunta.", mod2Id, 7, new[] {
-                (0, "El evaluado logra dirigir su atención en función del interés del examinador"),
-                (1, "El evaluado sigue la acción del señalar del examinador"),
-                (2, "El evaluado no sigue la mirada del examinador ni la acción de señalar"),
-                (3, "El evaluado no se orienta hacia el objeto, independiente del interés del examinador") }),
-            ("B-12", "Características de las iniciaciones sociales", "Evalúa las características de las iniciaciones sociales.", mod2Id, 8, new[] {
-                (0, "El evaluado hace uso efectivo de diversas formas verbales y no verbales para realizar iniciaciones sociales"),
-                (1, "El evaluado realiza iniciaciones sociales especialmente para demandas personales o relacionados con los propios intereses"),
-                (2, "El evaluado realiza iniciaciones sociales inadecuadas, las que carecen de integración en el contexto"),
-                (3, "El evaluado no realiza iniciaciones sociales durante la situación de evaluación") }),
-            // Mod 3
-            ("D-1", "Interés sensorial inusual en los materiales de juego o en las personas", "Evalúa la presencia de intereses sensoriales inusuales.", mod3Id, 1, new[] {
-                (0, "El evaluado no presenta intereses sensoriales inusuales ni comportamientos de búsqueda sensorial"),
-                (1, "Durante la situación de evaluación, el evaluado evidencia un solo caso de interés sensorial inusual"),
-                (2, "Durante la situación de evaluación, el evaluado evidencia dos casos de interés sensorial inusual"),
-                (3, "Durante la situación de evaluación, el evaluado evidencia frecuentemente intereses sensoriales inusuales") }),
-            ("D-2", "Manierismos de manos y dedos y otros manierismos complejos", "Evalúa la presencia de manierismos inusuales o repetitivos.", mod3Id, 2, new[] {
-                (0, "El evaluado no evidencia la presencia de manierismos de manos, dedos o de cualquier extremidad del cuerpo"),
-                (1, "El evaluado evidencia escasos manierismos inusuales o repetitivos de manos y dedos"),
-                (2, "Se observa la presencia de movimientos rápidos y retorcidos de manos, dedos u otra extremidad del cuerpo"),
-                (3, "Se observa la presencia frecuente de manierismos de manos, dedos u otra extremidad del cuerpo") }),
-            ("D-4", "Interés inusualmente repetitivos o comportamientos estereotipados", "Evalúa la presencia de intereses repetitivos y comportamientos estereotipados.", mod3Id, 3, new[] {
-                (0, "El evaluado no evidencia intereses repetitivos ni estereotipados durante la evaluación"),
-                (1, "El evaluado evidencia la presencia de un interés o comportamiento repetitivo e inusual. No interfiere en la evaluación"),
-                (2, "El evaluado evidencia intereses y comportamientos repetitivos y estereotipados que interfieren con la evaluación"),
-                (3, "El evaluado evidencia gran cantidad de intereses y comportamientos repetitivos y estereotipados") })
-        };
-
-        var questions = new List<Question>();
-        var moduleJunctions = new List<ModuleQuestion>();
-        var questionOptions = new List<QuestionOption>();
-
-        foreach (var def in questionDefs)
-        {
-            var qId = Guid.NewGuid();
-            questions.Add(new Question
-            {
-                Id = qId,
-                Code = def.Code,
-                Title = def.Title,
-                Description = def.Description
-            });
-            moduleJunctions.Add(new ModuleQuestion
+            var defaultPassword = BCrypt.Net.BCrypt.HashPassword("admin123");
+            var adminUser = new User
             {
                 Id = Guid.NewGuid(),
-                ModuleId = def.ModuleId,
-                QuestionId = qId,
-                Order = def.Order
-            });
-            foreach (var opt in def.Options)
-                questionOptions.Add(new QuestionOption { Id = Guid.NewGuid(), QuestionId = qId, Value = opt.Value, Label = opt.Label });
+                Rut = "11.111.111-1",
+                Nombre = "Admin",
+                ApellidoPaterno = "Sistema",
+                ApellidoMaterno = "",
+                Cargo = "Administrador",
+                Email = "admin@ado.com",
+                PasswordHash = defaultPassword,
+                CreatedAt = new DateTime(2025, 1, 1)
+            };
+            context.Users.Add(adminUser);
         }
-
-        context.Questions.AddRange(questions);
-        context.ModuleQuestions.AddRange(moduleJunctions);
-        context.QuestionOptions.AddRange(questionOptions);
-
-        var defaultPassword = BCrypt.Net.BCrypt.HashPassword("admin123");
-        var adminUser = new User
-        {
-            Id = Guid.NewGuid(),
-            Rut = "11.111.111-1",
-            Nombre = "Admin",
-            ApellidoPaterno = "Sistema",
-            ApellidoMaterno = "",
-            Cargo = "Administrador",
-            Email = "admin@ado.com",
-            PasswordHash = defaultPassword,
-            CreatedAt = new DateTime(2025, 1, 1)
-        };
-        context.Users.Add(adminUser);
 
         if (!await context.Regions.AnyAsync())
         {
@@ -564,67 +423,66 @@ public static class SeedData
             context.Comunas.AddRange(comunas);
         }
 
-        // Anamnesis template por defecto
-        var anamTemplate = new AnamnesisTemplate
+        if (!await context.ClassificationTables.AnyAsync())
         {
-            Id = Guid.NewGuid(),
-            Name = "Anamnesis Clínica",
-            Description = "Plantilla estándar de anamnesis para evaluación clínica inicial.",
-            CreatedAt = new DateTime(2025, 1, 1)
-        };
-        context.AnamnesisTemplates.Add(anamTemplate);
-
-        var anamQuestionDefs = new[]
-        {
-            ("Motivo de Consulta", true),
-            ("Enfermedad Actual", false),
-            ("Antecedentes Prenatales", false),
-            ("Antecedentes Perinatales", false),
-            ("Antecedentes Postnatales", false),
-            ("Desarrollo Psicomotor", false),
-            ("Desarrollo del Lenguaje", false),
-            ("Antecedentes Médicos", false),
-            ("Antecedentes Familiares", false),
-            ("Antecedentes Educacionales", false),
-            ("Dinámica Familiar", false),
-            ("Observaciones", false)
-        };
-
-        var anamQuestions = new List<AnamnesisQuestion>();
-        var anamJunctions = new List<AnamnesisTemplateQuestion>();
-        for (int i = 0; i < anamQuestionDefs.Length; i++)
-        {
-            var qId = Guid.NewGuid();
-            anamQuestions.Add(new AnamnesisQuestion
-            {
-                Id = qId,
-                Label = anamQuestionDefs[i].Item1,
-                Type = "textarea"
-            });
-            anamJunctions.Add(new AnamnesisTemplateQuestion
+            var clasificacionAdos = new ClassificationTable
             {
                 Id = Guid.NewGuid(),
-                TemplateId = anamTemplate.Id,
-                QuestionId = qId,
-                Order = i + 1,
-                Required = anamQuestionDefs[i].Item2
-            });
+                Name = "Clasificación ADOS-2",
+                Description = "Clasificación diagnóstica según puntaje total de la escala ADOS-2.",
+                CreatedAt = new DateTime(2025, 1, 1)
+            };
+            var severidadAdos = new ClassificationTable
+            {
+                Id = Guid.NewGuid(),
+                Name = "Severidad ADOS-2",
+                Description = "Nivel de severidad del espectro según puntaje total de la escala ADOS-2.",
+                CreatedAt = new DateTime(2025, 1, 1)
+            };
+            context.ClassificationTables.AddRange(clasificacionAdos, severidadAdos);
+
+            context.ClassificationRanges.AddRange(
+                // Clasificación ADOS-2
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = clasificacionAdos.Id, Label = "NO TEA", MinScore = 0, MaxScore = 10, Order = 1 },
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = clasificacionAdos.Id, Label = "ESPECTRO AUTISTA", MinScore = 11, MaxScore = 15, Order = 2 },
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = clasificacionAdos.Id, Label = "AUTISMO", MinScore = 16, MaxScore = null, Order = 3 },
+                // Severidad ADOS-2
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = severidadAdos.Id, Label = "POCA - NINGUNA", MinScore = 0, MaxScore = 9, Order = 1 },
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = severidadAdos.Id, Label = "LEVE - MODERADA", MinScore = 10, MaxScore = 13, Order = 2 },
+                new ClassificationRange { Id = Guid.NewGuid(), ClassificationTableId = severidadAdos.Id, Label = "MODERADA - SEVERA", MinScore = 14, MaxScore = null, Order = 3 });
         }
-        context.AnamnesisQuestions.AddRange(anamQuestions);
-        context.AnamnesisTemplateQuestions.AddRange(anamJunctions);
 
         await context.SaveChangesAsync();
 
-        // Seed Anamnesis Fonemika template (86 questions, 177 options)
-        await context.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS pgcrypto;");
+        await AdosSeedData.SeedModuloTAsync(context);
 
-        var sqlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "SeedData", "seed_fonemika.sql");
-        if (!File.Exists(sqlPath))
-            sqlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SeedData", "seed_fonemika.sql");
-        if (File.Exists(sqlPath))
+        await SeedReportTextsAsync(context);
+    }
+
+    private static async Task SeedReportTextsAsync(AppDbContext context)
+    {
+        var existing = await context.ReportTexts
+            .Select(r => new { r.Code, r.Value })
+            .ToListAsync();
+        var existingSet = existing
+            .Select(e => $"{e.Code}|{e.Value}")
+            .ToHashSet();
+
+        var toAdd = ReportTextsSeedData.GetAll()
+            .Where(r => !existingSet.Contains($"{r.Code}|{r.Value}"))
+            .Select(r => new ReportText
+            {
+                Id = Guid.NewGuid(),
+                Code = r.Code,
+                Value = r.Value,
+                Text = r.Text
+            })
+            .ToList();
+
+        if (toAdd.Count > 0)
         {
-            var sql = await File.ReadAllTextAsync(sqlPath);
-            await context.Database.ExecuteSqlRawAsync(sql);
+            context.ReportTexts.AddRange(toAdd);
+            await context.SaveChangesAsync();
         }
     }
 }

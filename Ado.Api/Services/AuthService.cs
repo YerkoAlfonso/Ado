@@ -79,7 +79,8 @@ public class AuthService : IAuthService
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Name, $"{user.Nombre} {user.ApellidoPaterno}"),
-            new Claim("rut", user.Rut)
+            new Claim("rut", user.Rut),
+            new Claim(ClaimTypes.Role, user.Cargo ?? "Basico")
         };
 
         var token = new JwtSecurityToken(

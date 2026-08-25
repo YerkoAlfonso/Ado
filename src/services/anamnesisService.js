@@ -52,6 +52,27 @@ const anamnesisService = {
     return api.delete(`/anamnesis/templates/${templateId}/questions/${questionId}`)
   },
 
+  // Modules
+  createModule(templateId, data) {
+    return api.post(`/anamnesis/templates/${templateId}/modules`, data)
+  },
+
+  updateModule(moduleId, data) {
+    return api.put(`/anamnesis/modules/${moduleId}`, data)
+  },
+
+  deleteModule(moduleId) {
+    return api.delete(`/anamnesis/modules/${moduleId}`)
+  },
+
+  assignQuestionsToModule(moduleId, questionIds) {
+    return api.put(`/anamnesis/modules/${moduleId}/questions`, { questionIds })
+  },
+
+  removeQuestionFromModule(moduleId, questionId) {
+    return api.delete(`/anamnesis/modules/${moduleId}/questions/${questionId}`)
+  },
+
   // Records
   getAllRecords() {
     return api.get('/anamnesis/all-records')

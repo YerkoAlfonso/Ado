@@ -7,7 +7,7 @@ namespace Ado.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = "Administrador")]
 public class TestsController : ControllerBase
 {
     private readonly ITestService _testService;

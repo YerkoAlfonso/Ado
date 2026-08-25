@@ -27,6 +27,7 @@ public class AuthController : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {

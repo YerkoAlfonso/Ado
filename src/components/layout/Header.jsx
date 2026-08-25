@@ -8,7 +8,7 @@ export default function Header({ sidebarOpen, onToggleSidebar }) {
 
   const handleLogout = () => {
     logout()
-    navigate('/login')
+    navigate('/')
   }
 
   return (

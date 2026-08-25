@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Search, Plus, Pencil, Trash2, Users, FileText, ClipboardPenLine } from 'lucide-react'
 import { formatDate } from '../../utils/helpers'
 
-export default function PatientList({ patients, resultsByPatient, onEdit, onDelete, onNew, onViewResults, onViewAnamnesis }) {
+export default function PatientList({ patients, resultsByPatient, onSelect, onEdit, onDelete, onNew, onViewResults, onViewAnamnesis }) {
   const [search, setSearch] = useState('')
 
   const filtered = patients.filter(p =>
@@ -47,7 +47,7 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
             const pendingCount = pResults?.total ? pResults.total - pResults.completed : 0
 
             return (
-              <div key={patient.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow flex flex-col">
+              <div key={patient.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow flex flex-col cursor-pointer" onClick={() => onSelect?.(patient)}>
                 <div className="flex items-start justify-between mb-3">
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-gray-900 truncate">{patient.name}</h3>
@@ -57,10 +57,10 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
                     <p className="text-sm text-gray-500 truncate">{patient.email1 || 'Sin email'}</p>
                   </div>
                   <div className="flex gap-1 shrink-0 ml-2">
-                    <button onClick={() => onEdit(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50">
+                    <button onClick={(e) => { e.stopPropagation(); onEdit(patient); }} className="p-1.5 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50">
                       <Pencil size={16} />
                     </button>
-                    <button onClick={() => onDelete(patient)} className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50">
+                    <button onClick={(e) => { e.stopPropagation(); onDelete(patient); }} className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50">
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -68,7 +68,7 @@ export default function PatientList({ patients, resultsByPatient, onEdit, onDele
                 <div className="text-sm text-gray-600 space-y-1 mb-3">
                   {patient.sexo && <p><span className="text-gray-400">Sexo:</span> {patient.sexo}</p>}
                   <p><span className="text-gray-400">Tel:</span> {patient.phone}</p>
-                  <p><span className="text-gray-400">Nacimiento:</span> {patient.birthDate}</p>
+                  <p><span className="text-gray-400">Nacimiento:</span> {formatDate(patient.birthDate)}</p>
                   {patient.comunaName && <p><span className="text-gray-400">Comuna:</span> {patient.comunaName}</p>}
                   <p><span className="text-gray-400">Creado:</span> {formatDate(patient.createdAt)}</p>
                 </div>

@@ -31,7 +31,7 @@ export default function PatientForm({ patient, onSubmit, onCancel }) {
         email1: patient.email1 || '',
         email2: patient.email2 || '',
         phone: patient.phone || '',
-        birthDate: patient.birthDate || '',
+        birthDate: patient.birthDate ? patient.birthDate.substring(0, 10) : '',
         notes: patient.notes || '',
         sexo: patient.sexo || '',
         regionId: patient.regionId || '',

@@ -28,6 +28,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpPost("templates")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CreateTemplate([FromBody] CreateAnamnesisTemplateRequest request)
     {
         var template = await _anamnesisService.CreateTemplateAsync(request);
@@ -35,6 +36,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpPut("templates/{id}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> UpdateTemplate(Guid id, [FromBody] UpdateAnamnesisTemplateRequest request)
     {
         var template = await _anamnesisService.UpdateTemplateAsync(id, request);
@@ -43,6 +45,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpDelete("templates/{id}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteTemplate(Guid id)
     {
         var deleted = await _anamnesisService.DeleteTemplateAsync(id);
@@ -64,6 +67,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpPost("questions/bank")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CreateQuestion([FromBody] CreateAnamnesisQuestionRequest request)
     {
         var question = await _anamnesisService.CreateQuestionAsync(request);
@@ -71,6 +75,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpPut("questions/bank/{id}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> UpdateQuestion(Guid id, [FromBody] UpdateAnamnesisQuestionRequest request)
     {
         var question = await _anamnesisService.UpdateQuestionAsync(id, request);
@@ -79,6 +84,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpDelete("questions/bank/{id}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteQuestion(Guid id)
     {
         var deleted = await _anamnesisService.DeleteQuestionAsync(id);
@@ -89,6 +95,7 @@ public class AnamnesisController : ControllerBase
     // ── Assign questions to templates ──
 
     [HttpPost("templates/{templateId}/assign-questions")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> AssignQuestions(Guid templateId, [FromBody] AssignQuestionsRequest request)
     {
         var template = await _anamnesisService.AssignQuestionsToTemplateAsync(templateId, request);
@@ -97,6 +104,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpDelete("templates/{templateId}/questions/{questionId}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> RemoveQuestion(Guid templateId, Guid questionId)
     {
         var removed = await _anamnesisService.RemoveQuestionFromTemplateAsync(templateId, questionId);
@@ -104,9 +112,56 @@ public class AnamnesisController : ControllerBase
         return NoContent();
     }
 
+    // ── Modules ──
+
+    [HttpPost("templates/{templateId}/modules")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> CreateModule(Guid templateId, [FromBody] CreateAnamnesisModuleRequest request)
+    {
+        var module = await _anamnesisService.CreateModuleAsync(templateId, request);
+        return Ok(module);
+    }
+
+    [HttpPut("modules/{moduleId}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> UpdateModule(Guid moduleId, [FromBody] UpdateAnamnesisModuleRequest request)
+    {
+        var module = await _anamnesisService.UpdateModuleAsync(moduleId, request);
+        if (module == null) return NotFound();
+        return Ok(module);
+    }
+
+    [HttpDelete("modules/{moduleId}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> DeleteModule(Guid moduleId)
+    {
+        var deleted = await _anamnesisService.DeleteModuleAsync(moduleId);
+        if (!deleted) return NotFound();
+        return NoContent();
+    }
+
+    [HttpPut("modules/{moduleId}/questions")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> AssignQuestionsToModule(Guid moduleId, [FromBody] AssignQuestionsToModuleRequest request)
+    {
+        var template = await _anamnesisService.AssignQuestionsToModuleAsync(moduleId, request);
+        if (template == null) return NotFound();
+        return Ok(template);
+    }
+
+    [HttpDelete("modules/{moduleId}/questions/{questionId}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> RemoveQuestionFromModule(Guid moduleId, Guid questionId)
+    {
+        var template = await _anamnesisService.RemoveQuestionFromModuleAsync(moduleId, questionId);
+        if (template == null) return NotFound();
+        return Ok(template);
+    }
+
     // ── Records ──
 
     [HttpGet("all-records")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> GetAllRecords() => Ok(await _anamnesisService.GetAllRecordSummariesAsync());
 
     [HttpPut("records/{id}/answers")]
@@ -132,6 +187,7 @@ public class AnamnesisController : ControllerBase
     }
 
     [HttpDelete("records/{id}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteRecord(Guid id)
     {
         var deleted = await _anamnesisService.DeleteRecordAsync(id);

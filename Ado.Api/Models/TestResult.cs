@@ -14,6 +14,20 @@ public class TestResult
 
     public string? Colegio { get; set; }
 
+    public string? Diagnostico { get; set; }
+
+    public string? DescripcionResultados { get; set; }
+
+    public string? Clasificacion { get; set; }
+
+    public string? RecomendacionTO { get; set; }
+
+    public string? RecomendacionPsicologo { get; set; }
+
+    public string? ResumenAnamnesis { get; set; }
+
+    public bool InformeEnviado { get; set; }
+
     public DateTime Date { get; set; }
 
     [Required, MaxLength(20)]
@@ -23,4 +37,5 @@ public class TestResult
     public Test Test { get; set; } = null!;
     public User? Evaluator { get; set; }
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();
+    public ICollection<Firma> Firmas { get; set; } = new List<Firma>();
 }

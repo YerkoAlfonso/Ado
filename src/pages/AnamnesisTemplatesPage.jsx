@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, FileText } from 'lucide-react'
 import Modal from '../components/layout/Modal'
 import anamnesisService from '../services/anamnesisService'
+import { useToast } from '../components/ui/Toast'
 
 export default function AnamnesisTemplatesPage() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [templates, setTemplates] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
   const [editingTemplate, setEditingTemplate] = useState(null)
@@ -28,19 +30,30 @@ export default function AnamnesisTemplatesPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (editingTemplate) {
-      await anamnesisService.updateTemplate(editingTemplate.id, form)
-    } else {
-      await anamnesisService.createTemplate(form)
+    try {
+      if (editingTemplate) {
+        await anamnesisService.updateTemplate(editingTemplate.id, form)
+        toast.success('Plantilla actualizada correctamente.')
+      } else {
+        await anamnesisService.createTemplate(form)
+        toast.success('Plantilla creada correctamente.')
+      }
+      setModalOpen(false)
+      load()
+    } catch {
+      toast.error('No se pudo guardar la plantilla.')
     }
-    setModalOpen(false)
-    load()
   }
 
   const handleDelete = async (t) => {
     if (window.confirm(`¿Eliminar la plantilla "${t.name}"?`)) {
-      await anamnesisService.deleteTemplate(t.id)
-      load()
+      try {
+        await anamnesisService.deleteTemplate(t.id)
+        toast.success('Plantilla eliminada correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar la plantilla.')
+      }
     }
   }
 

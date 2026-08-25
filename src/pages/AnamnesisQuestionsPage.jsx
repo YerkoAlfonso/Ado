@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Search, HelpCircle } from 'lucide-react'
 import Modal from '../components/layout/Modal'
 import anamnesisService from '../services/anamnesisService'
+import { useToast } from '../components/ui/Toast'
 
 const questionTypes = [
   { value: 'text', label: 'Texto corto' },
@@ -13,6 +14,7 @@ const questionTypes = [
 ]
 
 export default function AnamnesisQuestionsPage() {
+  const toast = useToast()
   const [questions, setQuestions] = useState([])
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
@@ -32,20 +34,31 @@ export default function AnamnesisQuestionsPage() {
   }
 
   const handleSubmit = async (data) => {
-    if (editingQuestion) {
-      await anamnesisService.updateQuestion(editingQuestion.id, data)
-    } else {
-      await anamnesisService.createQuestion(data)
+    try {
+      if (editingQuestion) {
+        await anamnesisService.updateQuestion(editingQuestion.id, data)
+        toast.success('Pregunta actualizada correctamente.')
+      } else {
+        await anamnesisService.createQuestion(data)
+        toast.success('Pregunta creada correctamente.')
+      }
+      setModalOpen(false)
+      setEditingQuestion(null)
+      load()
+    } catch {
+      toast.error('No se pudo guardar la pregunta.')
     }
-    setModalOpen(false)
-    setEditingQuestion(null)
-    load()
   }
 
   const handleDelete = async (q) => {
     if (window.confirm(`¿Eliminar la pregunta "${q.label}"?\nSe desasignará de todas las plantillas.`)) {
-      await anamnesisService.deleteQuestion(q.id)
-      load()
+      try {
+        await anamnesisService.deleteQuestion(q.id)
+        toast.success('Pregunta eliminada correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar la pregunta.')
+      }
     }
   }
 

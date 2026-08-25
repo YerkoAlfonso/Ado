@@ -32,7 +32,7 @@ export default function QuestionCard({ question, selectedValue, onSelect }) {
       )}
 
       <div className="space-y-1.5">
-        {question.options.map(option => {
+        {[...question.options].sort((a, b) => a.value - b.value).map(option => {
           const isSelected = selectedValue === option.value
           return (
             <button

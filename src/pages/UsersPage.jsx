@@ -3,8 +3,10 @@ import UserList from '../components/users/UserList'
 import UserForm from '../components/users/UserForm'
 import Modal from '../components/layout/Modal'
 import userService from '../services/userService'
+import { useToast } from '../components/ui/Toast'
 
 export default function UsersPage() {
+  const toast = useToast()
   const [users, setUsers] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
@@ -23,20 +25,31 @@ export default function UsersPage() {
   }
 
   const handleSubmit = async (data) => {
-    if (editingUser) {
-      await userService.update(editingUser.id, data)
-    } else {
-      await userService.create(data)
+    try {
+      if (editingUser) {
+        await userService.update(editingUser.id, data)
+        toast.success('Usuario actualizado correctamente.')
+      } else {
+        await userService.create(data)
+        toast.success('Usuario creado correctamente.')
+      }
+      setModalOpen(false)
+      setEditingUser(null)
+      load()
+    } catch {
+      toast.error('No se pudo guardar el usuario.')
     }
-    setModalOpen(false)
-    setEditingUser(null)
-    load()
   }
 
   const handleDelete = async (user) => {
     if (window.confirm(`¿Eliminar a ${user.nombre} ${user.apellidoPaterno}?`)) {
-      await userService.delete(user.id)
-      load()
+      try {
+        await userService.delete(user.id)
+        toast.success('Usuario eliminado correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar el usuario.')
+      }
     }
   }
 

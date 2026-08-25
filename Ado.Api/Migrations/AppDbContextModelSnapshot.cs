@@ -48,6 +48,33 @@ namespace Ado.Api.Migrations
                     b.ToTable("AnamnesisAnswers");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.AnamnesisModule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnamnesisTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnamnesisTemplateId", "Order");
+
+                    b.ToTable("AnamnesisModules");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.AnamnesisQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -157,19 +184,21 @@ namespace Ado.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ModuleId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("QuestionId")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Required")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("TemplateId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModuleId");
 
                     b.HasIndex("QuestionId");
 
@@ -204,6 +233,58 @@ namespace Ado.Api.Migrations
                     b.ToTable("Answers");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.ClassificationRange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClassificationTableId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("MaxScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassificationTableId");
+
+                    b.ToTable("ClassificationRanges");
+                });
+
+            modelBuilder.Entity("Ado.Api.Models.ClassificationTable", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ClassificationTables");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.Comuna", b =>
                 {
                     b.Property<Guid>("Id")
@@ -223,6 +304,40 @@ namespace Ado.Api.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Comunas");
+                });
+
+            modelBuilder.Entity("Ado.Api.Models.Firma", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Cargo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ImagenBase64")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TestResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TextoExtra")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestResultId");
+
+                    b.ToTable("Firmas");
                 });
 
             modelBuilder.Entity("Ado.Api.Models.Module", b =>
@@ -366,6 +481,11 @@ namespace Ado.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("CodeTitle")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("character varying(21)");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -423,16 +543,52 @@ namespace Ado.Api.Migrations
                     b.ToTable("Regions");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.ReportText", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("character varying(22)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code", "Value")
+                        .IsUnique();
+
+                    b.ToTable("ReportTexts");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.Test", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ClassificationTableId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeNotation")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IAModelName")
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
@@ -441,6 +597,8 @@ namespace Ado.Api.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassificationTableId");
 
                     b.ToTable("Tests");
                 });
@@ -451,17 +609,38 @@ namespace Ado.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Clasificacion")
+                        .HasColumnType("text");
+
                     b.Property<string>("Colegio")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<string>("DescripcionResultados")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Diagnostico")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("EvaluatorId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("InformeEnviado")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("RecomendacionPsicologo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RecomendacionTO")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResumenAnamnesis")
+                        .HasColumnType("text");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -549,6 +728,17 @@ namespace Ado.Api.Migrations
                     b.Navigation("Record");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.AnamnesisModule", b =>
+                {
+                    b.HasOne("Ado.Api.Models.AnamnesisTemplate", "AnamnesisTemplate")
+                        .WithMany("Modules")
+                        .HasForeignKey("AnamnesisTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AnamnesisTemplate");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.AnamnesisQuestionOption", b =>
                 {
                     b.HasOne("Ado.Api.Models.AnamnesisQuestion", "Question")
@@ -581,6 +771,11 @@ namespace Ado.Api.Migrations
 
             modelBuilder.Entity("Ado.Api.Models.AnamnesisTemplateQuestion", b =>
                 {
+                    b.HasOne("Ado.Api.Models.AnamnesisModule", "Module")
+                        .WithMany("TemplateQuestions")
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Ado.Api.Models.AnamnesisQuestion", "Question")
                         .WithMany("TemplateQuestions")
                         .HasForeignKey("QuestionId")
@@ -592,6 +787,8 @@ namespace Ado.Api.Migrations
                         .HasForeignKey("TemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Module");
 
                     b.Navigation("Question");
 
@@ -617,6 +814,17 @@ namespace Ado.Api.Migrations
                     b.Navigation("TestResult");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.ClassificationRange", b =>
+                {
+                    b.HasOne("Ado.Api.Models.ClassificationTable", "Table")
+                        .WithMany("Ranges")
+                        .HasForeignKey("ClassificationTableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Table");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.Comuna", b =>
                 {
                     b.HasOne("Ado.Api.Models.Region", "Region")
@@ -626,6 +834,17 @@ namespace Ado.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Ado.Api.Models.Firma", b =>
+                {
+                    b.HasOne("Ado.Api.Models.TestResult", "TestResult")
+                        .WithMany("Firmas")
+                        .HasForeignKey("TestResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TestResult");
                 });
 
             modelBuilder.Entity("Ado.Api.Models.Module", b =>
@@ -686,6 +905,16 @@ namespace Ado.Api.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.Test", b =>
+                {
+                    b.HasOne("Ado.Api.Models.ClassificationTable", "ClassificationTable")
+                        .WithMany("Tests")
+                        .HasForeignKey("ClassificationTableId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ClassificationTable");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.TestResult", b =>
                 {
                     b.HasOne("Ado.Api.Models.User", "Evaluator")
@@ -712,6 +941,11 @@ namespace Ado.Api.Migrations
                     b.Navigation("Test");
                 });
 
+            modelBuilder.Entity("Ado.Api.Models.AnamnesisModule", b =>
+                {
+                    b.Navigation("TemplateQuestions");
+                });
+
             modelBuilder.Entity("Ado.Api.Models.AnamnesisQuestion", b =>
                 {
                     b.Navigation("Answers");
@@ -728,9 +962,18 @@ namespace Ado.Api.Migrations
 
             modelBuilder.Entity("Ado.Api.Models.AnamnesisTemplate", b =>
                 {
+                    b.Navigation("Modules");
+
                     b.Navigation("Records");
 
                     b.Navigation("TemplateQuestions");
+                });
+
+            modelBuilder.Entity("Ado.Api.Models.ClassificationTable", b =>
+                {
+                    b.Navigation("Ranges");
+
+                    b.Navigation("Tests");
                 });
 
             modelBuilder.Entity("Ado.Api.Models.Comuna", b =>
@@ -774,6 +1017,8 @@ namespace Ado.Api.Migrations
             modelBuilder.Entity("Ado.Api.Models.TestResult", b =>
                 {
                     b.Navigation("Answers");
+
+                    b.Navigation("Firmas");
                 });
 #pragma warning restore 612, 618
         }

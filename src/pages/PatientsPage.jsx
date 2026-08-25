@@ -5,9 +5,11 @@ import PatientForm from '../components/patients/PatientForm'
 import Modal from '../components/layout/Modal'
 import patientService from '../services/patientService'
 import resultService from '../services/resultService'
+import { useToast } from '../components/ui/Toast'
 
 export default function PatientsPage() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [patients, setPatients] = useState([])
   const [resultsByPatient, setResultsByPatient] = useState({})
   const [modalOpen, setModalOpen] = useState(false)
@@ -41,20 +43,31 @@ export default function PatientsPage() {
   }
 
   const handleSubmit = async (data) => {
-    if (editingPatient) {
-      await patientService.update(editingPatient.id, data)
-    } else {
-      await patientService.create(data)
+    try {
+      if (editingPatient) {
+        await patientService.update(editingPatient.id, data)
+        toast.success('Paciente actualizado correctamente.')
+      } else {
+        await patientService.create(data)
+        toast.success('Paciente creado correctamente.')
+      }
+      setModalOpen(false)
+      setEditingPatient(null)
+      load()
+    } catch {
+      toast.error('No se pudo guardar el paciente.')
     }
-    setModalOpen(false)
-    setEditingPatient(null)
-    load()
   }
 
   const handleDelete = async (patient) => {
     if (window.confirm(`¿Eliminar a ${patient.name}?`)) {
-      await patientService.delete(patient.id)
-      load()
+      try {
+        await patientService.delete(patient.id)
+        toast.success('Paciente eliminado correctamente.')
+        load()
+      } catch {
+        toast.error('No se pudo eliminar el paciente.')
+      }
     }
   }
 
@@ -66,12 +79,17 @@ export default function PatientsPage() {
     navigate(`/anamnesis/${patient.id}`)
   }
 
+  const handleSelect = (patient) => {
+    navigate(`/patients/${patient.id}`)
+  }
+
   return (
     <div>
       <h2 className="text-2xl font-bold text-gray-900 mb-6">Pacientes</h2>
       <PatientList
         patients={patients}
         resultsByPatient={resultsByPatient}
+        onSelect={handleSelect}
         onEdit={handleEdit}
         onDelete={handleDelete}
         onNew={handleNew}
